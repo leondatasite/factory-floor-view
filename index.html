@@ -1,426 +1,328 @@
-import { useState } from "react";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Factory Floor View - Datasite Product Operations</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #0d0d0d; font-family: 'DM Sans', sans-serif; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.tab-scroll::-webkit-scrollbar { display: none; }
+.tab-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
 
-const COLORS = {
-  bg: "#0d0d0d",
-  surface: "#1a1a1a",
-  surfaceHover: "#222222",
-  orange: "#E87722",
-  orangeDim: "#E8772240",
-  white: "#f0f0f0",
-  body: "#d4d4d4",
-  muted: "#999999",
-  dim: "#777777",
-  greyDark: "#333333",
-  blue: "#4C9AFF",
-  green: "#36B37E",
-  teal: "#00B8D9",
-  purple: "#6554C0",
-  yellow: "#FFAB00",
-  red: "#FF5630",
+const C = {
+  bg:"#0d0d0d",surface:"#1a1a1a",surfaceHover:"#222222",orange:"#E87722",
+  white:"#f0f0f0",body:"#d4d4d4",muted:"#999999",dim:"#777777",greyDark:"#333333",
+  blue:"#4C9AFF",green:"#36B37E",teal:"#00B8D9",purple:"#6554C0",yellow:"#FFAB00",red:"#FF5630"
 };
 
 const TOOLS = {
-  focus: {
-    name: "Focus", fullName: "Atlassian Focus", layer: "Strategic",
-    purpose: "The Strategic layer. Enterprise planning hub for leadership. Where execs consume status across goals, work, teams, and funds. Strategic priorities and focus areas live here. This is the top of the reporting chain: everything rolls up into Focus.",
-    owner: "Product Ops - Enablement",
-    questions: ["What are our strategic priorities?", "How are goals progressing across the org?", "Where is investment allocated?", "What does the Monthly Business Review say?"],
-    color: COLORS.orange, cadence: "Monthly Business Reviews. Weekly consumption by Pillar Leads on Fridays.",
-    raci: { pm: "I", progMgr: "C", em: "I", goalOwner: "C", exec: "A/R" },
-  },
-  goals: {
-    name: "Goals", fullName: "Atlassian Goals", layer: "Outcomes",
-    purpose: "The Outcomes layer. OKR tracking. Objectives and Key Results updated weekly. Single source of truth for all OKR data. Progress rolls up automatically into Focus. Each Goal connects to one or more JPD Ideas and Jira epics.",
-    owner: "Goal Owners (Product Managers). Program Managers monitor compliance.",
-    questions: ["Are we hitting our Key Results?", "What is on track vs at risk?", "How does progress roll up to focus areas?"],
-    color: COLORS.yellow, cadence: "Updated every Thursday EOD by Goal Owners.",
-    raci: { pm: "R", progMgr: "C", em: "I", goalOwner: "A/R", exec: "I" },
-  },
-  projects: {
-    name: "Projects", fullName: "Atlassian Projects", layer: "Tracking",
-    purpose: "The Delivery layer. Initiative health, timelines, stakeholders, and weekly status narrative. One Project per Value Stream with weekly updates covering all active JPD Ideas. The primary vehicle for communicating delivery status up to leadership.",
-    owner: "Program Managers (accountable for weekly updates).",
-    questions: ["Is this initiative on track?", "What shipped this week?", "What are the blockers and risks?", "Who are the stakeholders?"],
-    color: COLORS.blue, cadence: "Updated every Thursday EOD by Program Managers.",
-    raci: { pm: "C", progMgr: "A/R", em: "C", goalOwner: "I", exec: "I" },
-  },
-  jira: {
-    name: "Jira", fullName: "Jira Software", layer: "Execution",
-    purpose: "Sprint-level delivery. Epics, stories, tasks, bugs. Where engineering and delivery squads execute daily within Value Streams. Boards must reflect reality by Wednesday EOD each week so status can roll up accurately. The work hierarchy is JPD Idea > Epic > Story/Task.",
-    owner: "Engineering / Value Stream Squads.",
-    questions: ["What is in this sprint?", "How is velocity trending?", "Which epics are blocked?", "What was completed this cycle?"],
-    color: COLORS.teal, cadence: "Continuous updates by delivery teams. Boards reflect reality by Wednesday EOD.",
-    raci: { pm: "I", progMgr: "I", em: "A/R", goalOwner: "I", exec: "" },
-  },
-  jpd: {
-    name: "JPD", fullName: "Jira Product Discovery", layer: "Discovery",
-    purpose: "Idea intake, ranking, and prioritisation against OKRs. The persistent 'why' for every initiative. One JPD Idea per big rock capability. Ideas flow in from sales, marketing, service, product, and customers. Connects directly to focus areas and goals. Each Idea spawns Epics in Jira for delivery.",
-    owner: "Product Management (owns strategic content). Program Managers keep fields current.",
-    questions: ["What should we build next?", "How do ideas rank against our OKRs?", "What is the strategic rationale?", "Where did this idea originate?"],
-    color: COLORS.green, cadence: "Updated during discovery. Weekly during active delivery.",
-    raci: { pm: "A/R", progMgr: "C", em: "C", goalOwner: "I", exec: "I" },
-  },
+  focus:{name:"Focus",fullName:"Atlassian Focus",layer:"Strategic",purpose:"The Strategic layer. Enterprise planning hub for leadership. Where execs consume status across goals, work, teams, and funds. Strategic priorities and focus areas live here. This is the top of the reporting chain: everything rolls up into Focus.",owner:"Product Ops - Enablement",questions:["What are our strategic priorities?","How are goals progressing across the org?","Where is investment allocated?","What does the Monthly Business Review say?"],color:C.orange,cadence:"Monthly Business Reviews. Weekly consumption by Pillar Leads on Fridays.",raci:{pm:"I",progMgr:"C",em:"I",goalOwner:"C",exec:"A/R"}},
+  goals:{name:"Goals",fullName:"Atlassian Goals",layer:"Outcomes",purpose:"The Outcomes layer. OKR tracking. Objectives and Key Results updated weekly. Single source of truth for all OKR data. Progress rolls up automatically into Focus. Each Goal connects to one or more JPD Ideas and Jira epics.",owner:"Goal Owners (Product Managers). Program Managers monitor compliance.",questions:["Are we hitting our Key Results?","What is on track vs at risk?","How does progress roll up to focus areas?"],color:C.yellow,cadence:"Updated every Thursday EOD by Goal Owners.",raci:{pm:"R",progMgr:"C",em:"I",goalOwner:"A/R",exec:"I"}},
+  projects:{name:"Projects",fullName:"Atlassian Projects",layer:"Delivery",purpose:"The Delivery layer. Initiative health, timelines, stakeholders, and weekly status narrative. One Project per Value Stream with weekly updates covering all active JPD Ideas. The primary vehicle for communicating delivery status up to leadership.",owner:"Program Managers (accountable for weekly updates).",questions:["Is this initiative on track?","What shipped this week?","What are the blockers and risks?","Who are the stakeholders?"],color:C.blue,cadence:"Updated every Thursday EOD by Program Managers.",raci:{pm:"C",progMgr:"A/R",em:"C",goalOwner:"I",exec:"I"}},
+  jira:{name:"Jira",fullName:"Jira Software",layer:"Execution",purpose:"Sprint-level delivery. Epics, stories, tasks, bugs. Where engineering and delivery squads execute daily within Value Streams. Boards must reflect reality by Wednesday EOD each week so status can roll up accurately. The work hierarchy is JPD Idea > Epic > Story/Task.",owner:"Engineering / Value Stream Squads.",questions:["What is in this sprint?","How is velocity trending?","Which epics are blocked?","What was completed this cycle?"],color:C.teal,cadence:"Continuous updates by delivery teams. Boards reflect reality by Wednesday EOD.",raci:{pm:"I",progMgr:"I",em:"A/R",goalOwner:"I",exec:""}},
+  jpd:{name:"JPD",fullName:"Jira Product Discovery",layer:"Discovery",purpose:"Idea intake, ranking, and prioritisation against OKRs. The persistent 'why' for every initiative. One JPD Idea per big rock capability. Ideas flow in from sales, marketing, service, product, and customers. Connects directly to focus areas and goals. Each Idea spawns Epics in Jira for delivery.",owner:"Product Management (owns strategic content). Program Managers keep fields current.",questions:["What should we build next?","How do ideas rank against our OKRs?","What is the strategic rationale?","Where did this idea originate?"],color:C.green,cadence:"Updated during discovery. Weekly during active delivery.",raci:{pm:"A/R",progMgr:"C",em:"C",goalOwner:"I",exec:"I"}}
 };
 
-const CROSS_CUTTING = [
-  { name: "Confluence", desc: "Documentation", abbr: "C", color: "#4C9AFF", purpose: "The documentation layer for the entire Factory Floor. Decision records, runbooks, technical specs, Feature Overviews, and process documentation live here. Directly linked from JPD Ideas and Jira epics so context is never more than one click away.", owner: "All roles contribute. Product Ops maintains templates and standards.", questions: ["Where is the technical spec for this initiative?", "What was the decision rationale?", "Where are the runbooks for this service?"] },
-  { name: "Loom", desc: "Async video", abbr: "L", color: "#B07CFF", purpose: "Async video platform that has replaced over 8,600 meetings. Used for mid-quarter updates, Monthly Business Review recordings, Product Release Readouts, project walkthroughs, and any communication that used to require getting 5-10 people on a call. MBR scripts are AI-generated from Loom recordings.", owner: "All roles. Program Managers and Product Managers are the heaviest producers.", questions: ["Can I watch the latest MBR async?", "What was the mid-quarter update for this initiative?", "How do I record a walkthrough for my stakeholders?"] },
-  { name: "Rovo", desc: "AI agents", abbr: "R", color: "#FF7452", purpose: "Atlassian's AI platform. Powers custom agents built with natural language (e.g. project status report generator), deep research (white papers, business cases), and expert discovery across the Teamwork Graph. Underpinned by Google Gemini (Flash 2.5). Gets smarter the more data is piped into the system.", owner: "Product Ops builds and maintains agents. All roles consume.", questions: ["Generate a status report for this project.", "Who are our K-8s experts?", "Create an executive summary of this initiative."] },
-  { name: "Teams", desc: "People visibility", abbr: "T", color: "#57D9A3", purpose: "Atlassian Teams provides a live directory of who is on which value stream, what they are working on, their expertise areas, and their reporting lines all the way up to the EVP. Before this, Datasite had no such view. Enables anyone to find the right person for any topic with a single click.", owner: "Product Ops configures. Engineering Managers maintain team membership.", questions: ["Who is on the Phoenix value stream?", "What has this person worked on recently?", "Who reports to whom in this org?"] },
-  { name: "Talent", desc: "Workforce planning", abbr: "Tal", color: "#FFC400", purpose: "New app being spun up. Aligns people to work, to goals, and to focus areas. Enables workforce planning at the intersection of capacity and strategy so leadership can see where people are allocated relative to what matters most.", owner: "Product Ops / HR partnership. Configuration in progress.", questions: ["How are people allocated across focus areas?", "Do we have capacity against our highest priority goals?", "Where are the resourcing gaps?"] },
-  { name: "Analytics", desc: "Atlassian Dashboards", abbr: "AA", color: "#FF8B00", purpose: "Atlassian's built-in reporting and visualisation platform. Powered by the Atlassian Data Lake, it pulls near-live data from Jira, Confluence, Goals, and Projects into interactive dashboards. Supports both no-code visual query mode and SQL for custom analysis. Used at Datasite for flow analytics (lead time, cycle time), initiative traceability, value stream throughput, and idea-to-work coverage metrics. Dashboards embed directly into Confluence via Smart Links.", owner: "Product Ops (builds and maintains dashboards). Business Data team for advanced queries.", questions: ["What percentage of initiatives have goals attached?", "How does cycle time compare across value streams?", "What is our idea-to-work traceability rate?", "Where are the bottlenecks in our delivery pipeline?"] },
+const CROSS=[
+  {name:"Confluence",desc:"Documentation",abbr:"C",color:"#4C9AFF",purpose:"The documentation layer for the entire Factory Floor. Decision records, runbooks, technical specs, Feature Overviews, and process documentation live here. Directly linked from JPD Ideas and Jira epics so context is never more than one click away.",owner:"All roles contribute. Product Ops maintains templates and standards.",questions:["Where is the technical spec for this initiative?","What was the decision rationale?","Where are the runbooks for this service?"]},
+  {name:"Loom",desc:"Async video",abbr:"L",color:"#B07CFF",purpose:"Async video platform that has replaced over 8,600 meetings. Used for mid-quarter updates, Monthly Business Review recordings, Product Release Readouts, project walkthroughs, and any communication that used to require getting 5-10 people on a call. MBR scripts are AI-generated from Loom recordings.",owner:"All roles. Program Managers and Product Managers are the heaviest producers.",questions:["Can I watch the latest MBR async?","What was the mid-quarter update for this initiative?","How do I record a walkthrough for my stakeholders?"]},
+  {name:"Rovo",desc:"AI agents & automation",abbr:"R",color:"#FF7452",purpose:"Atlassian's AI platform and the intelligence engine behind the Factory Floor. Three core capabilities: Search (finds information across every connected tool using natural language), Agents (custom AI assistants built with plain language instructions for tasks like status report generation, OKR update drafting, and expert discovery), and Chat (conversational interface for querying the Teamwork Graph). Underpinned by Google Gemini (Flash 2.5). Gets smarter the more data is piped into the system. Current agents at Datasite include project status report generators and white paper creators. Planned agents include an OKR Update Drafter (auto-generates Goals updates from Projects data) and a Focus Update Drafter (synthesises Goals updates into strategic summaries for Pillar Owners).",owner:"Product Ops builds and maintains agents. All roles consume.",questions:["Generate a status report for this project.","Who are our K-8s experts?","Create an executive summary of this initiative.","Draft my Goals update from this week's Projects data."]},
+  {name:"Teams",desc:"People visibility",abbr:"T",color:"#57D9A3",purpose:"Atlassian Teams provides a live directory of who is on which value stream, what they are working on, their expertise areas, and their reporting lines all the way up to the EVP. Before this, Datasite had no such view. Enables anyone to find the right person for any topic with a single click.",owner:"Product Ops configures. Engineering Managers maintain team membership.",questions:["Who is on the Phoenix value stream?","What has this person worked on recently?","Who reports to whom in this org?"]},
+  {name:"Talent",desc:"Workforce planning",abbr:"Tal",color:"#FFC400",purpose:"New app being spun up. Aligns people to work, to goals, and to focus areas. Enables workforce planning at the intersection of capacity and strategy so leadership can see where people are allocated relative to what matters most.",owner:"Product Ops / HR partnership. Configuration in progress.",questions:["How are people allocated across focus areas?","Do we have capacity against our highest priority goals?","Where are the resourcing gaps?"]},
+  {name:"Analytics",desc:"Atlassian Dashboards",abbr:"AA",color:"#FF8B00",purpose:"Atlassian's built-in reporting and visualisation platform. Powered by the Atlassian Data Lake, it pulls near-live data from Jira, Confluence, Goals, and Projects into interactive dashboards. Supports both no-code visual query mode and SQL for custom analysis. Used at Datasite for flow analytics (lead time, cycle time), initiative traceability, value stream throughput, and idea-to-work coverage metrics. Dashboards embed directly into Confluence via Smart Links.",owner:"Product Ops (builds and maintains dashboards). Business Data team for advanced queries.",questions:["What percentage of initiatives have goals attached?","How does cycle time compare across value streams?","What is our idea-to-work traceability rate?","Where are the bottlenecks in our delivery pipeline?"]}
 ];
 
-const EXTERNAL = [
-  { name: "GitHub", desc: "Engineering metrics", color: "#8B949E", purpose: "Source of truth for engineering activity. Feeds cycle time, deployment frequency, PR throughput, and code review metrics into the Factory Floor. Used to benchmark Datasite's engineering investment against industry peers across growth, maintenance, support, and infrastructure.", owner: "Engineering", questions: ["How does our cycle time compare to industry?", "What percentage of time goes to growth vs keeping the lights on?", "How long do PRs sit in review?"] },
-  { name: "Pendo", desc: "Onboarding health", color: "#E85E82", purpose: "Tracks in-app user behaviour, onboarding guide completion, and feature adoption. Shows which guides users complete, where they drop off, and how healthy the onboarding funnel is. Critical for measuring whether what we ship is actually being used.", owner: "Product Management / UX", questions: ["Are customers completing onboarding?", "Which guides have the highest drop-off?", "What is feature adoption post-release?"] },
-  { name: "Sigma", desc: "Analytics & reporting", color: "#6E5CEB", purpose: "Replacing Looker ($350k savings). The analytics and BI layer for product, commercial, and operational data. Powers dashboards for active users by product, active users by feature, conversion analysis, and strategic data science work. Sean York's team runs deep analysis here.", owner: "Business Data / Strategic Data Science", questions: ["What are active user trends by product and feature?", "When do prepare objects tend to convert?", "What patterns exist in long-open projects?"] },
-
-  { name: "Jellyfish", desc: "DevFinOps & time tracking", color: "#00C7B7", purpose: "Automated R&D time tracking platform replacing manual Workday time entry. Pulls data from Jira (work assignments, epic/story hierarchy) and GitHub (commits, PRs, code reviews) to calculate time allocation across accounting categories automatically. Handles CapEx/OpEx categorisation based on Jira accounting status fields. Eliminates 4,150+ hours and approximately $300k per year in manual time entry. Also provides developer quality metrics and developer experience insights.", owner: "Product Ops / Finance partnership. Program Managers maintain Jira hygiene (accounting status fields on Epics).", questions: ["How is R&D time allocated across CapEx vs OpEx?", "What is the time attribution for each value stream?", "Is 100% of engineer time accounted for?", "How does Jellyfish's calculation compare to our baseline?"] },
-  { name: "Workday", desc: "Financial systems endpoint", color: "#005CB9", purpose: "The final destination for R&D financial data. Jellyfish pushes calculated time attribution by accounting category into Workday Financials. Each of the 6 Value Streams has a Workday project. Workday tracks capitalization across Pre-Proof of Concept, Development Build, Continuous Release, Post-Development, and Support categories. Replaces the previous manual process where engineers entered time directly against project codes.", owner: "Finance. Product Ops provides validated data via Jellyfish.", questions: ["What is our capitalizable vs non-capitalizable R&D spend?", "How does time attribution map to Workday project codes?", "Are we compliant with capitalization audit requirements?"] },
+const EXT=[
+  {name:"GitHub",desc:"Engineering metrics",color:"#8B949E",purpose:"Source of truth for engineering activity. Feeds cycle time, deployment frequency, PR throughput, and code review metrics into the Factory Floor. Used to benchmark Datasite's engineering investment against industry peers across growth, maintenance, support, and infrastructure.",owner:"Engineering",questions:["How does our cycle time compare to industry?","What percentage of time goes to growth vs keeping the lights on?","How long do PRs sit in review?"]},
+  {name:"Pendo",desc:"Onboarding health",color:"#E85E82",purpose:"Tracks in-app user behaviour, onboarding guide completion, and feature adoption. Shows which guides users complete, where they drop off, and how healthy the onboarding funnel is. Critical for measuring whether what we ship is actually being used.",owner:"Product Management / UX",questions:["Are customers completing onboarding?","Which guides have the highest drop-off?","What is feature adoption post-release?"]},
+  {name:"Sigma",desc:"Analytics & reporting",color:"#6E5CEB",purpose:"Replacing Looker ($350k savings). The analytics and BI layer for product, commercial, and operational data. Powers dashboards for active users by product, active users by feature, conversion analysis, and strategic data science work. Sean York's team runs deep analysis here.",owner:"Business Data / Strategic Data Science",questions:["What are active user trends by product and feature?","When do prepare objects tend to convert?","What patterns exist in long-open projects?"]},
+  {name:"Jellyfish",desc:"DevFinOps & time tracking",color:"#00C7B7",purpose:"Automated R&D time tracking platform replacing manual Workday time entry. Pulls data from Jira (work assignments, epic/story hierarchy) and GitHub (commits, PRs, code reviews) to calculate time allocation across accounting categories automatically. Handles CapEx/OpEx categorisation based on Jira accounting status fields. Eliminates 4,150+ hours and approximately $300k per year in manual time entry. Also provides developer quality metrics and developer experience insights.",owner:"Product Ops / Finance partnership. Program Managers maintain Jira hygiene (accounting status fields on Epics).",questions:["How is R&D time allocated across CapEx vs OpEx?","What is the time attribution for each value stream?","Is 100% of engineer time accounted for?","How does Jellyfish's calculation compare to our baseline?"]},
+  {name:"Workday",desc:"Financial systems endpoint",color:"#005CB9",purpose:"The final destination for R&D financial data. Jellyfish pushes calculated time attribution by accounting category into Workday Financials. Each of the 6 Value Streams has a Workday project. Workday tracks capitalization across Pre-Proof of Concept, Development Build, Continuous Release, Post-Development, and Support categories. Replaces the previous manual process where engineers entered time directly against project codes.",owner:"Finance. Product Ops provides validated data via Jellyfish.",questions:["What is our capitalizable vs non-capitalizable R&D spend?","How does time attribution map to Workday project codes?","Are we compliant with capitalization audit requirements?"]}
 ];
 
-const PROCESS_STEPS = [
-  { num: "01", name: "Discovery", desc: "Ideas tied to OKRs and discovery template completed. Strategic review weekly and monthly.", tool: "JPD", color: COLORS.green },
-  { num: "02", name: "In Development", desc: "Value streams deliver through sprints. Status flows up via Projects.", tool: "Jira + Projects", color: COLORS.blue },
-  { num: "03", name: "Monitor & Measure", desc: "Post-release KPI tracking from day one. Investment performance reporting.", tool: "Goals + Focus", color: COLORS.orange },
+const STEPS=[
+  {num:"01",name:"Discovery",desc:"Ideas tied to OKRs and discovery template completed. Strategic review weekly and monthly.",tool:"JPD",color:C.green},
+  {num:"02",name:"In Development",desc:"Value streams deliver through sprints. Status flows up via Projects.",tool:"Jira + Projects",color:C.blue},
+  {num:"03",name:"Monitor & Measure",desc:"Post-release KPI tracking from day one. Investment performance reporting.",tool:"Goals + Focus",color:C.orange}
 ];
 
-const RACI_ROLES = [
-  { key: "pm", label: "Product Manager", tip: null },
-  { key: "progMgr", label: "Program Manager", tip: null },
-  { key: "em", label: "Engineering Manager", tip: null },
-  { key: "goalOwner", label: "Goal Owner", tip: "The person ultimately accountable for the OKR. They own the outcome, ensure Key Results are tracked, and are responsible for reporting meaningful progress." },
-  { key: "exec", label: "Pillar Owner", tip: "The person ultimately accountable for the overall Pillar's success. They consume reporting in Focus, set strategic direction, and are the escalation point for cross-cutting decisions within their Pillar." },
+const RACI_ROLES=[
+  {key:"pm",label:"Product Manager",tip:null},
+  {key:"progMgr",label:"Program Manager",tip:null},
+  {key:"em",label:"Engineering Manager",tip:null},
+  {key:"goalOwner",label:"Goal Owner",tip:"The person ultimately accountable for the OKR. They own the outcome, ensure Key Results are tracked, and are responsible for reporting meaningful progress."},
+  {key:"exec",label:"Pillar Owner",tip:"The person ultimately accountable for the overall Pillar's success. They consume reporting in Focus, set strategic direction, and are the escalation point for cross-cutting decisions within their Pillar."}
 ];
 
-const TIERS = [
-  { tier: "1", name: "Tier 1", prepTime: "4+ weeks", color: COLORS.red, desc: "Major launches and company-defining releases. Release date set by upper R&D management in conjunction with the P-Team. Formal release readiness process with appointed stakeholders. Executive-level coordination.", triggers: "Go-to-Market strategy required, P-Team involvement, company-wide impact", examples: "Major product launches, company-defining features, platform overhauls" },
-  { tier: "2", name: "Tier 2", prepTime: "4 weeks minimum", color: COLORS.orange, desc: "Significant releases requiring formal readiness tracking. Weekly release readiness meetings with core stakeholder group. Confluence readiness tables for cross-functional task tracking. Go/No-Go decision one week before release.", triggers: "Billing impact, Salesforce changes, extensive marketing campaign, cross-business unit coordination", examples: "Billing integration, Salesforce workflow changes, features requiring legal or T&C review" },
-  { tier: "3", name: "Tier 3", prepTime: "2 weeks minimum", color: COLORS.yellow, desc: "Core product features requiring stakeholder preparation. Service enablement writes documentation and develops training. Sales enablement updates materials and trains the team. Product marketing creates FAQs and activation campaigns.", triggers: "Core product feature (Diligence/Prepare), training or documentation needed, sales enablement required", examples: "New document viewer features, workflow improvements, client-facing UI changes" },
-  { tier: "4", name: "Tier 4", prepTime: "24 hours", color: COLORS.green, desc: "Minor improvements and internal-only releases. Minimal stakeholder preparation needed. PM posts update in Slack, stakeholders review in Stage if needed.", triggers: "Internal only, minor improvements, no client-facing training needed", examples: "Performance improvements, internal tools, minor UI tweaks behind feature flags" },
+const TIERS=[
+  {tier:"1",name:"Tier 1",prepTime:"4+ weeks",color:C.red,desc:"Major launches and company-defining releases. Release date set by upper R&D management in conjunction with the P-Team. Formal release readiness process with appointed stakeholders. Executive-level coordination.",triggers:"Go-to-Market strategy required, P-Team involvement, company-wide impact",examples:"Major product launches, company-defining features, platform overhauls"},
+  {tier:"2",name:"Tier 2",prepTime:"4 weeks minimum",color:C.orange,desc:"Significant releases requiring formal readiness tracking. Weekly release readiness meetings with core stakeholder group. Confluence readiness tables for cross-functional task tracking. Go/No-Go decision one week before release.",triggers:"Billing impact, Salesforce changes, extensive marketing campaign, cross-business unit coordination",examples:"Billing integration, Salesforce workflow changes, features requiring legal or T&C review"},
+  {tier:"3",name:"Tier 3",prepTime:"2 weeks minimum",color:C.yellow,desc:"Core product features requiring stakeholder preparation. Service enablement writes documentation and develops training. Sales enablement updates materials and trains the team. Product marketing creates FAQs and activation campaigns.",triggers:"Core product feature (Diligence/Prepare), training or documentation needed, sales enablement required",examples:"New document viewer features, workflow improvements, client-facing UI changes"},
+  {tier:"4",name:"Tier 4",prepTime:"24 hours",color:C.green,desc:"Minor improvements and internal-only releases. Minimal stakeholder preparation needed. PM posts update in Slack, stakeholders review in Stage if needed.",triggers:"Internal only, minor improvements, no client-facing training needed",examples:"Performance improvements, internal tools, minor UI tweaks behind feature flags"}
 ];
 
-const RELEASE_PHASES = [
-  { name: "Internal Only", desc: "Production rollout focused on internal customers (Datasite email addresses). Used to stress test a feature before rolling it out to external clients, or to discover possible rage clicks or feature abandonment. Crucial for risk mitigation on larger efforts, but not mandatory.", color: COLORS.teal },
-  { name: "Early Access", desc: "External customer(s) using the product in Production. Used to test and refine V1 with close monitoring before GA. Weekly release readiness meetings should be scheduled during this phase. There may be many iterations: start with one customer, expand to one region, then all new customers, then GA.", color: COLORS.yellow },
-  { name: "General Availability", desc: "Production rollout to all customers. All workstreams and SPOCs must be ready to support before GA. The feature should mirror what was released in Early Access, with improvements from implemented learnings such as bug fixes and automation.", color: COLORS.green },
+const REL_PHASES=[
+  {name:"Internal Only",desc:"Production rollout focused on internal customers (Datasite email addresses). Used to stress test a feature before rolling it out to external clients, or to discover possible rage clicks or feature abandonment. Crucial for risk mitigation on larger efforts, but not mandatory.",color:C.teal},
+  {name:"Early Access",desc:"External customer(s) using the product in Production. Used to test and refine V1 with close monitoring before GA. Weekly release readiness meetings should be scheduled during this phase. There may be many iterations: start with one customer, expand to one region, then all new customers, then GA.",color:C.yellow},
+  {name:"General Availability",desc:"Production rollout to all customers. All workstreams and SPOCs must be ready to support before GA. The feature should mirror what was released in Early Access, with improvements from implemented learnings such as bug fixes and automation.",color:C.green}
 ];
 
-const RELEASE_COMMS = [
-  { name: "Product Release Readout", cadence: "Every Friday", owner: "Release Readiness Manager", channel: "Loom video via email + Slack (#product-technology-all)", desc: "Weekly summary of upcoming releases over the next two weeks. Distributed via email from productops@datasite.com and posted to the #product-technology-all Slack channel." },
-  { name: "Weekly Tiered Release Update", cadence: "Every Friday, 8 AM CT", owner: "Automated (Jira)", channel: "Email to 258 stakeholders", desc: "Automated email showing what features were released that week and what features are slated to release. Covers the current and upcoming week." },
-  { name: "Weekly Release Announcement", cadence: "Every Wednesday (if Tier 3+ release)", owner: "Release Readiness Manager", channel: "Email", desc: "Sent Wednesday afternoon after all releases for the day are complete. Only sent on weeks with Tier 3 or higher releases." },
-  { name: "Feature Review Meetings", cadence: "1st and 3rd Thursday monthly", owner: "Release Readiness Manager", channel: "Meeting + email agenda (Tuesday prior)", desc: "Stakeholders vote on tiers. Release Readiness Manager updates the Epic and moves it to the Future Tiered Releases view in Jira Plans." },
-  { name: "WOW Factor Meeting", cadence: "3rd Friday monthly", owner: "Release Readiness Manager", channel: "Meeting", desc: "Reviews upcoming tiered features using the Future Tiered Release view and determines each feature's WOW Factor rating. Factors updated on each Epic." },
-  { name: "Automated Slack Notifications", cadence: "Real-time", owner: "Jira Automation", channel: "#monthly-release-insights", desc: "Automated posts when a tier is set, a release date is set or changed, or a feature is released. Includes title, Jira key (linked), and relevant detail." },
+const REL_COMMS=[
+  {name:"Product Release Readout",cadence:"Every Friday",owner:"Release Readiness Manager",channel:"Loom video via email + Slack (#product-technology-all)",desc:"Weekly summary of upcoming releases over the next two weeks. Distributed via email from productops@datasite.com and posted to the #product-technology-all Slack channel."},
+  {name:"Weekly Tiered Release Update",cadence:"Every Friday, 8 AM CT",owner:"Automated (Jira)",channel:"Email to 258 stakeholders",desc:"Automated email showing what features were released that week and what features are slated to release. Covers the current and upcoming week."},
+  {name:"Weekly Release Announcement",cadence:"Every Wednesday (if Tier 3+ release)",owner:"Release Readiness Manager",channel:"Email",desc:"Sent Wednesday afternoon after all releases for the day are complete. Only sent on weeks with Tier 3 or higher releases."},
+  {name:"Feature Review Meetings",cadence:"1st and 3rd Thursday monthly",owner:"Release Readiness Manager",channel:"Meeting + email agenda (Tuesday prior)",desc:"Stakeholders vote on tiers. Release Readiness Manager updates the Epic and moves it to the Future Tiered Releases view in Jira Plans."},
+  {name:"WOW Factor Meeting",cadence:"3rd Friday monthly",owner:"Release Readiness Manager",channel:"Meeting",desc:"Reviews upcoming tiered features using the Future Tiered Release view and determines each feature's WOW Factor rating. Factors updated on each Epic."},
+  {name:"Automated Slack Notifications",cadence:"Real-time",owner:"Jira Automation",channel:"#monthly-release-insights",desc:"Automated posts when a tier is set, a release date is set or changed, or a feature is released. Includes title, Jira key (linked), and relevant detail."}
 ];
 
-const ONBOARDING_PHASES = [
-  { phase: "00", name: "Discovery", duration: "Weeks 1-2", items: ["Understand how the business unit currently operates: tools, processes, cadences, and team structure", "Map existing workflows to the Factory Floor model and identify gaps", "Define scope of integration: which tools, which teams, what timeline", "Agree on success criteria for onboarding completion"], tools: ["Workshops", "Documentation"] },
-  { phase: "01", name: "Foundation", duration: "Weeks 3-4", items: ["Provision Atlassian Cloud access and licences", "Configure Jira project(s) and board structure aligned to value streams", "Set up Confluence space with standard templates", "Onboard team members into Atlassian Teams with roles and reporting lines"], tools: ["Jira", "Confluence", "Teams"] },
-  { phase: "02", name: "Connect", duration: "Weeks 5-6", items: ["Create JPD board with idea intake workflow", "Link JPD Ideas to Datasite Group focus areas and goals", "Set up Atlassian Projects for each value stream", "Configure Loom workspace and async update cadence"], tools: ["JPD", "Projects", "Loom", "Goals"] },
-  { phase: "03", name: "Integrate", duration: "Weeks 7-8", items: ["Roll goals into Focus alongside Datasite Enterprise OKRs", "Enable Rovo agents for status reporting and expert discovery", "Connect external data sources (GitHub, analytics) where applicable", "Configure Talent for workforce planning alignment"], tools: ["Focus", "Rovo", "Talent"] },
-  { phase: "04", name: "Operate", duration: "Week 9+", items: ["Adopt the weekly operating rhythm (Mon-Fri cadence)", "First Monthly Business Review delivered through Focus + Loom", "Continuous improvement: refine boards, agents, and dashboards", "New business unit is fully visible in the Teamwork Graph"], tools: ["All"] },
+const ONB=[
+  {phase:"00",name:"Discovery",duration:"Weeks 1-2",items:["Understand how the business unit currently operates: tools, processes, cadences, and team structure","Map existing workflows to the Factory Floor model and identify gaps","Define scope of integration: which tools, which teams, what timeline","Agree on success criteria for onboarding completion"],tools:["Workshops","Documentation"]},
+  {phase:"01",name:"Foundation",duration:"Weeks 3-4",items:["Provision Atlassian Cloud access and licences","Configure Jira project(s) and board structure aligned to value streams","Set up Confluence space with standard templates","Onboard team members into Atlassian Teams with roles and reporting lines"],tools:["Jira","Confluence","Teams"]},
+  {phase:"02",name:"Connect",duration:"Weeks 5-6",items:["Create JPD board with idea intake workflow","Link JPD Ideas to Datasite Group focus areas and goals","Set up Atlassian Projects for each value stream","Configure Loom workspace and async update cadence"],tools:["JPD","Projects","Loom","Goals"]},
+  {phase:"03",name:"Integrate",duration:"Weeks 7-8",items:["Roll goals into Focus alongside Datasite Enterprise OKRs","Enable Rovo agents for status reporting and expert discovery","Connect external data sources (GitHub, analytics) where applicable","Configure Talent for workforce planning alignment"],tools:["Focus","Rovo","Talent"]},
+  {phase:"04",name:"Operate",duration:"Week 9+",items:["Adopt the weekly operating rhythm (Mon-Fri cadence)","First Monthly Business Review delivered through Focus + Loom","Continuous improvement: refine boards, agents, and dashboards","New business unit is fully visible in the Teamwork Graph"],tools:["All"]}
 ];
 
-const ENABLEMENT_ROLES = [
-  { role: "Executive / Pillar Lead", goal: "Consume, don't chase", howTheyUse: "Review Focus on Friday mornings. Watch Loom MBR recordings async. Use Rovo agents for on-demand status reports and deep research across any initiative. Ask Rovo to summarise a project, find an expert, or generate a white paper from delivery data. Follow Projects for push notifications on initiatives they care about.", primaryTools: ["Focus", "Loom", "Rovo"], antiPattern: "Requesting bespoke slide decks or scheduling status meetings that duplicate what Focus and Rovo can already surface on demand." },
-  { role: "Product Manager", goal: "Own the 'why' and the outcomes", howTheyUse: "Maintain JPD Ideas and Jira tasks with strategic rationale, value scores, and OKR linkage. Update Goals every Thursday EOD. Feed bullets to Program Manager on Thursday AM for the Projects narrative. Write Feature Overviews in Confluence for upcoming releases. Present features for tiering at Feature Review meetings.", primaryTools: ["JPD", "Goals"], antiPattern: "Letting JPD Ideas go stale or treating Goals updates as a compliance exercise rather than a genuine progress signal." },
-  { role: "Program Manager", goal: "Stitch strategy to execution", howTheyUse: "Publish weekly Projects updates every Thursday EOD synthesising inputs from PM and EM. Monitor Goal and JPD compliance. Coordinate the troika sync. Ensure the Teamwork Graph stays accurate. Maintain Jira hygiene for accounting status fields that feed Jellyfish.", primaryTools: ["Projects", "JPD", "Goals"], antiPattern: "Writing status from memory instead of pulling from what the tools already show. If the data is wrong, fix the data, not the narrative." },
-  { role: "Engineering Manager", goal: "Make the board the truth", howTheyUse: "Ensure Jira boards reflect reality by Wednesday EOD. Provide Thursday AM bullets to Program Manager on blockers, completions, and risks. Participate in troika sync.", primaryTools: ["Jira"], antiPattern: "Boards that lag behind actual work, or status communicated verbally but never captured in Jira." },
-  { role: "Release Readiness Manager", goal: "Get features to customers safely", howTheyUse: "Run Feature Review meetings (1st and 3rd Thursday). Ensure all client-facing Epics have tiers and accurate dates. Coordinate release communications: weekly Readout (Loom), automated emails, Slack notifications. Monitor squad channels for bugs or issues post-release. Run WOW Factor meetings (3rd Friday). Own the Tier 1-2 release readiness protocol.", primaryTools: ["Jira", "Confluence", "Loom"], antiPattern: "Letting release dates slip without immediately communicating the change to impacted stakeholders. Best practice: update dates by Thursday to ensure automated Friday communications are accurate." },
-  { role: "Goal Owner", goal: "Track what matters after release", howTheyUse: "Update Goals every Thursday EOD with meaningful progress against Key Results. Ensure Monitor & Measure KPIs are defined during Discovery and tracked post-release. Direction: Rovo's OKR Update Drafter agent will auto-generate a draft Goals update from linked Projects data and Jira status. Goal Owner reviews, edits, and posts. A 5-minute review replaces a 20-minute write.", primaryTools: ["Goals", "Focus"], antiPattern: "Setting KPIs at release and never revisiting them. Monitor & Measure only works if someone is actually monitoring and measuring." },
+const ENB=[
+  {role:"Executive / Pillar Lead",goal:"Consume, don't chase",how:"Review Focus on Friday mornings. Watch Loom MBR recordings async. Use Rovo agents for on-demand status reports and deep research across any initiative. Ask Rovo to summarise a project, find an expert, or generate a white paper from delivery data. Follow Projects for push notifications on initiatives they care about.",tools:["Focus","Loom","Rovo"],anti:"Requesting bespoke slide decks or scheduling status meetings that duplicate what Focus and Rovo can already surface on demand."},
+  {role:"Product Manager",goal:"Own the 'why' and the outcomes",how:"Maintain JPD Ideas and Jira tasks with strategic rationale, value scores, and OKR linkage. Update Goals every Thursday EOD. Feed bullets to Program Manager on Thursday AM for the Projects narrative. Write Feature Overviews in Confluence for upcoming releases. Present features for tiering at Feature Review meetings.",tools:["JPD","Goals"],anti:"Letting JPD Ideas go stale or treating Goals updates as a compliance exercise rather than a genuine progress signal."},
+  {role:"Program Manager",goal:"Stitch strategy to execution",how:"Publish weekly Projects updates every Thursday EOD synthesising inputs from PM and EM. Monitor Goal and JPD compliance. Coordinate the troika sync. Ensure the Teamwork Graph stays accurate. Maintain Jira hygiene for accounting status fields that feed Jellyfish.",tools:["Projects","JPD","Goals"],anti:"Writing status from memory instead of pulling from what the tools already show. If the data is wrong, fix the data, not the narrative."},
+  {role:"Engineering Manager",goal:"Make the board the truth",how:"Ensure Jira boards reflect reality by Wednesday EOD. Provide Thursday AM bullets to Program Manager on blockers, completions, and risks. Participate in troika sync.",tools:["Jira"],anti:"Boards that lag behind actual work, or status communicated verbally but never captured in Jira."},
+  {role:"Release Readiness Manager",goal:"Get features to customers safely",how:"Run Feature Review meetings (1st and 3rd Thursday). Ensure all client-facing Epics have tiers and accurate dates. Coordinate release communications: weekly Readout (Loom), automated emails, Slack notifications. Monitor squad channels for bugs or issues post-release. Run WOW Factor meetings (3rd Friday). Own the Tier 1-2 release readiness protocol.",tools:["Jira","Confluence","Loom"],anti:"Letting release dates slip without immediately communicating the change to impacted stakeholders. Best practice: update dates by Thursday to ensure automated Friday communications are accurate."},
+  {role:"Goal Owner",goal:"Track what matters after release",how:"Update Goals every Thursday EOD with meaningful progress against Key Results. Ensure Monitor & Measure KPIs are defined during Discovery and tracked post-release. Direction: Rovo's OKR Update Drafter agent will auto-generate a draft Goals update from linked Projects data and Jira status. Goal Owner reviews, edits, and posts. A 5-minute review replaces a 20-minute write.",tools:["Goals","Focus"],anti:"Setting KPIs at release and never revisiting them. Monitor & Measure only works if someone is actually monitoring and measuring."}
 ];
 
-function ToolIcon({ tool, size = 22 }) {
-  const color = TOOLS[tool]?.color || COLORS.muted;
-  const icons = {
-    focus: <svg width={size} height={size} viewBox="0 0 24 24" fill="none"><path d="M3 12c0-2.5 2.5-5 5-5s5 2.5 8 2.5 5-2.5 5-2.5" stroke={color} strokeWidth="2.5" strokeLinecap="round"/><path d="M3 16c0-2.5 2.5-5 5-5s5 2.5 8 2.5 5-2.5 5-2.5" stroke={color} strokeWidth="2.5" strokeLinecap="round" opacity="0.4"/></svg>,
-    goals: <svg width={size} height={size} viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke={color} strokeWidth="2"/><circle cx="12" cy="12" r="5.5" stroke={color} strokeWidth="1.5"/><circle cx="12" cy="12" r="2" fill={color}/></svg>,
-    projects: <svg width={size} height={size} viewBox="0 0 24 24" fill="none"><circle cx="7" cy="7" r="2.5" fill={color} opacity="0.6"/><circle cx="17" cy="7" r="2.5" fill={color} opacity="0.6"/><circle cx="12" cy="17" r="3" fill={color}/><line x1="7" y1="9.5" x2="12" y2="14" stroke={color} strokeWidth="1.5" opacity="0.4"/><line x1="17" y1="9.5" x2="12" y2="14" stroke={color} strokeWidth="1.5" opacity="0.4"/></svg>,
-    jira: <svg width={size} height={size} viewBox="0 0 24 24" fill="none"><path d="M12 3l7 9-7 9" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M5 12l7-9" stroke={color} strokeWidth="2.5" strokeLinecap="round" opacity="0.4"/><path d="M5 12l7 9" stroke={color} strokeWidth="2.5" strokeLinecap="round" opacity="0.4"/></svg>,
-    jpd: <svg width={size} height={size} viewBox="0 0 24 24" fill="none"><path d="M12 3.5a8.5 8.5 0 0 1 6.5 14" stroke={color} strokeWidth="2.5" strokeLinecap="round"/><polygon points="18.5,17.5 17,14 20.5,14.5" fill={color}/><path d="M12 20.5a8.5 8.5 0 0 1-6.5-14" stroke={color} strokeWidth="2.5" strokeLinecap="round" opacity="0.4"/><polygon points="5.5,6.5 7,10 3.5,9.5" fill={color} opacity="0.4"/></svg>,
+function TI({tool,size=22}){
+  const c=TOOLS[tool]?.color||C.muted;
+  const m={
+    focus:<svg width={size} height={size} viewBox="0 0 24 24" fill="none"><path d="M3 12c0-2.5 2.5-5 5-5s5 2.5 8 2.5 5-2.5 5-2.5" stroke={c} strokeWidth="2.5" strokeLinecap="round"/><path d="M3 16c0-2.5 2.5-5 5-5s5 2.5 8 2.5 5-2.5 5-2.5" stroke={c} strokeWidth="2.5" strokeLinecap="round" opacity="0.4"/></svg>,
+    goals:<svg width={size} height={size} viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke={c} strokeWidth="2"/><circle cx="12" cy="12" r="5.5" stroke={c} strokeWidth="1.5"/><circle cx="12" cy="12" r="2" fill={c}/></svg>,
+    projects:<svg width={size} height={size} viewBox="0 0 24 24" fill="none"><circle cx="7" cy="7" r="2.5" fill={c} opacity="0.6"/><circle cx="17" cy="7" r="2.5" fill={c} opacity="0.6"/><circle cx="12" cy="17" r="3" fill={c}/><line x1="7" y1="9.5" x2="12" y2="14" stroke={c} strokeWidth="1.5" opacity="0.4"/><line x1="17" y1="9.5" x2="12" y2="14" stroke={c} strokeWidth="1.5" opacity="0.4"/></svg>,
+    jira:<svg width={size} height={size} viewBox="0 0 24 24" fill="none"><path d="M12 3l7 9-7 9" stroke={c} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M5 12l7-9" stroke={c} strokeWidth="2.5" strokeLinecap="round" opacity="0.4"/><path d="M5 12l7 9" stroke={c} strokeWidth="2.5" strokeLinecap="round" opacity="0.4"/></svg>,
+    jpd:<svg width={size} height={size} viewBox="0 0 24 24" fill="none"><path d="M12 3.5a8.5 8.5 0 0 1 6.5 14" stroke={c} strokeWidth="2.5" strokeLinecap="round"/><polygon points="18.5,17.5 17,14 20.5,14.5" fill={c}/><path d="M12 20.5a8.5 8.5 0 0 1-6.5-14" stroke={c} strokeWidth="2.5" strokeLinecap="round" opacity="0.4"/><polygon points="5.5,6.5 7,10 3.5,9.5" fill={c} opacity="0.4"/></svg>
   };
-  return icons[tool] || null;
+  return m[tool]||null;
 }
 
-function RaciBadge({ value }) {
-  if (!value) return <span style={{ color: COLORS.greyDark, fontSize: 12 }}>-</span>;
-  const cm = { A: COLORS.orange, R: COLORS.green, C: COLORS.blue, I: COLORS.dim };
-  return <div style={{ display: "flex", gap: 3, justifyContent: "center" }}>{value.split("/").map((p, i) => <span key={i} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 26, height: 26, borderRadius: 4, fontSize: 11, fontWeight: 700, background: `${cm[p] || COLORS.muted}20`, color: cm[p] || COLORS.muted, border: `1px solid ${cm[p] || COLORS.muted}40` }}>{p}</span>)}</div>;
+function RB({value}){
+  if(!value)return React.createElement("span",{style:{color:C.greyDark,fontSize:12}},"-");
+  const cm={A:C.orange,R:C.green,C:C.blue,I:C.dim};
+  return React.createElement("div",{style:{display:"flex",gap:3,justifyContent:"center"}},value.split("/").map((p,i)=>React.createElement("span",{key:i,style:{display:"inline-flex",alignItems:"center",justifyContent:"center",width:26,height:26,borderRadius:4,fontSize:11,fontWeight:700,background:`${cm[p]||C.muted}20`,color:cm[p]||C.muted,border:`1px solid ${cm[p]||C.muted}40`}},p)));
 }
 
-function DetailPanel({ tool, onClose }) {
-  if (!tool) return null;
-  const t = TOOLS[tool];
-  return (
-    <div style={{ background: COLORS.surface, border: `1px solid ${t.color}40`, borderRadius: 10, padding: "24px 28px", marginTop: 18, position: "relative", animation: "fadeIn 0.2s ease" }}>
-      <button onClick={onClose} style={{ position: "absolute", top: 14, right: 18, background: "none", border: "none", color: COLORS.muted, fontSize: 20, cursor: "pointer" }}>x</button>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}><ToolIcon tool={tool} size={26} /><span style={{ color: t.color, fontSize: 18, fontWeight: 600 }}>{t.fullName}</span><span style={{ color: COLORS.dim, fontSize: 13 }}>{t.layer} Layer</span></div>
-      <p style={{ color: COLORS.body, fontSize: 14, lineHeight: 1.7, margin: "0 0 16px 0" }}>{t.purpose}</p>
-      {[{ l: "Owner", v: t.owner }, { l: "Cadence", v: t.cadence }].map(i => <div key={i.l} style={{ marginBottom: 14 }}><span style={{ color: COLORS.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>{i.l}</span><p style={{ color: COLORS.body, fontSize: 14, margin: "4px 0 0 0" }}>{i.v}</p></div>)}
-      <div><span style={{ color: COLORS.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>Questions it answers</span><div style={{ marginTop: 6 }}>{t.questions.map((q, i) => <div key={i} style={{ color: COLORS.body, fontSize: 13, padding: "6px 0", borderBottom: i < t.questions.length - 1 ? `1px solid ${COLORS.greyDark}` : "none" }}>{q}</div>)}</div></div>
-    </div>
+function DP({tool,onClose}){
+  if(!tool)return null;
+  const t=TOOLS[tool];
+  return React.createElement("div",{style:{background:C.surface,border:`1px solid ${t.color}40`,borderRadius:10,padding:"24px 28px",marginTop:18,position:"relative",animation:"fadeIn 0.2s ease"}},
+    React.createElement("button",{onClick:onClose,style:{position:"absolute",top:14,right:18,background:"none",border:"none",color:C.muted,fontSize:20,cursor:"pointer"}},"x"),
+    React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:16}},React.createElement(TI,{tool:tool,size:26}),React.createElement("span",{style:{color:t.color,fontSize:18,fontWeight:600}},t.fullName),React.createElement("span",{style:{color:C.dim,fontSize:13}},t.layer+" Layer")),
+    React.createElement("p",{style:{color:C.body,fontSize:14,lineHeight:1.7,margin:"0 0 16px 0"}},t.purpose),
+    [{l:"Owner",v:t.owner},{l:"Cadence",v:t.cadence}].map(i=>React.createElement("div",{key:i.l,style:{marginBottom:14}},React.createElement("span",{style:{color:C.muted,fontSize:12,textTransform:"uppercase",letterSpacing:"0.05em"}},i.l),React.createElement("p",{style:{color:C.body,fontSize:14,margin:"4px 0 0 0"}},i.v))),
+    React.createElement("div",null,React.createElement("span",{style:{color:C.muted,fontSize:12,textTransform:"uppercase",letterSpacing:"0.05em"}},"Questions it answers"),React.createElement("div",{style:{marginTop:6}},t.questions.map((q,i)=>React.createElement("div",{key:i,style:{color:C.body,fontSize:13,padding:"6px 0",borderBottom:i<t.questions.length-1?`1px solid ${C.greyDark}`:"none"}},q))))
   );
 }
 
-function ExpandPanel({ item, type, onClose }) {
-  if (!item) return null;
-  const c = item.color || COLORS.muted;
-  return (
-    <div style={{ background: COLORS.surface, border: `1px solid ${c}30`, borderRadius: 10, padding: "20px 24px", marginTop: 18, animation: "fadeIn 0.2s ease" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><div style={{ display: "flex", alignItems: "center", gap: 10 }}><div style={{ width: 12, height: 12, borderRadius: "50%", background: c }} /><span style={{ color: c, fontSize: 18, fontWeight: 600 }}>{item.name}</span><span style={{ color: COLORS.dim, fontSize: 13 }}>{type}</span></div><button onClick={onClose} style={{ background: "none", border: "none", color: COLORS.muted, cursor: "pointer", fontSize: 20 }}>x</button></div>
-      <p style={{ color: COLORS.body, fontSize: 14, lineHeight: 1.7, margin: "0 0 14px 0" }}>{item.purpose}</p>
-      <div style={{ marginBottom: 12 }}><span style={{ color: COLORS.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>Owner</span><p style={{ color: COLORS.body, fontSize: 14, margin: "4px 0 0 0" }}>{item.owner}</p></div>
-      <div><span style={{ color: COLORS.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>Questions it answers</span><div style={{ marginTop: 6 }}>{item.questions.map((q, i) => <div key={i} style={{ color: COLORS.body, fontSize: 13, padding: "5px 0", borderBottom: i < item.questions.length - 1 ? `1px solid ${COLORS.greyDark}` : "none" }}>{q}</div>)}</div></div>
-    </div>
+function EP({item,type,onClose}){
+  if(!item)return null;
+  const c=item.color||C.muted;
+  return React.createElement("div",{style:{background:C.surface,border:`1px solid ${c}30`,borderRadius:10,padding:"20px 24px",marginTop:18,animation:"fadeIn 0.2s ease"}},
+    React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},React.createElement("div",{style:{width:12,height:12,borderRadius:"50%",background:c}}),React.createElement("span",{style:{color:c,fontSize:18,fontWeight:600}},item.name),React.createElement("span",{style:{color:C.dim,fontSize:13}},type)),React.createElement("button",{onClick:onClose,style:{background:"none",border:"none",color:C.muted,cursor:"pointer",fontSize:20}},"x")),
+    React.createElement("p",{style:{color:C.body,fontSize:14,lineHeight:1.7,margin:"0 0 14px 0"}},item.purpose),
+    React.createElement("div",{style:{marginBottom:12}},React.createElement("span",{style:{color:C.muted,fontSize:12,textTransform:"uppercase",letterSpacing:"0.05em"}},"Owner"),React.createElement("p",{style:{color:C.body,fontSize:14,margin:"4px 0 0 0"}},item.owner)),
+    React.createElement("div",null,React.createElement("span",{style:{color:C.muted,fontSize:12,textTransform:"uppercase",letterSpacing:"0.05em"}},"Questions it answers"),React.createElement("div",{style:{marginTop:6}},item.questions.map((q,i)=>React.createElement("div",{key:i,style:{color:C.body,fontSize:13,padding:"5px 0",borderBottom:i<item.questions.length-1?`1px solid ${C.greyDark}`:"none"}},q))))
   );
 }
 
-export default function FactoryFloorView() {
-  const [sel, setSel] = useState(null);
-  const [tab, setTab] = useState("hierarchy");
-  const [expRole, setExpRole] = useState(null);
-  const [expCross, setExpCross] = useState(null);
-  const [expExt, setExpExt] = useState(null);
-  const [expTier, setExpTier] = useState(null);
-  const [expComm, setExpComm] = useState(null);
-  const toolOrder = ["focus", "goals", "projects", "jira", "jpd"];
-  const svgW = 820, svgH = 660, coreX = 410, startY = 85, gap = 110;
-  const layers = toolOrder.map((t, i) => ({ key: t, x: coreX, y: startY + i * gap, r: 55 }));
-  const TABS = [{ id: "hierarchy", label: "Tool Hierarchy" }, { id: "process", label: "Process Flow" }, { id: "release", label: "Release Readiness" }, { id: "raci", label: "RACI" }, { id: "enablement", label: "Enablement" }, { id: "onboarding", label: "Onboarding" }, { id: "ecosystem", label: "Full Ecosystem" }];
-  const crossItem = CROSS_CUTTING.find(s => s.name === expCross);
-  const extItem = EXTERNAL.find(e => e.name === expExt);
+function App(){
+  const[sel,setSel]=useState(null);
+  const[tab,setTab]=useState("hierarchy");
+  const[expRole,setExpRole]=useState(null);
+  const[expCross,setExpCross]=useState(null);
+  const[expExt,setExpExt]=useState(null);
+  const[expTier,setExpTier]=useState(null);
+  const[expComm,setExpComm]=useState(null);
+  const to=["focus","goals","projects","jira","jpd"];
+  const svgW=820,svgH=660,cx=410,sy=85,gap=110;
+  const layers=to.map((t,i)=>({key:t,x:cx,y:sy+i*gap,r:55}));
+  const TABS=[{id:"hierarchy",label:"Tool Hierarchy"},{id:"process",label:"Process Flow"},{id:"release",label:"Release Readiness"},{id:"raci",label:"RACI"},{id:"enablement",label:"Enablement"},{id:"onboarding",label:"Onboarding"},{id:"ecosystem",label:"Full Ecosystem"}];
+  const ci=CROSS.find(s=>s.name===expCross);
+  const ei=EXT.find(e=>e.name===expExt);
 
-  return (
-    <div style={{ background: COLORS.bg, minHeight: "100vh", padding: "36px 24px", fontFamily: "'DM Sans', sans-serif" }}>
-      <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      <style>{`@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}.tab-scroll::-webkit-scrollbar{display:none}.tab-scroll{-ms-overflow-style:none;scrollbar-width:none}`}</style>
-      <div style={{ maxWidth: 1060, margin: "0 auto" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}><div style={{ width: 20, height: 14, border: `2px solid ${COLORS.orange}`, borderRight: "none", borderBottom: "none" }} /><span style={{ color: COLORS.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.1em" }}>Product Operations</span></div>
-        <h1 style={{ color: COLORS.orange, fontSize: 36, fontWeight: 700, margin: "8px 0 6px 0", letterSpacing: "-0.02em" }}>The Factory Floor View</h1>
-        <p style={{ color: COLORS.muted, fontSize: 15, margin: "0 0 28px 0", maxWidth: 640, lineHeight: 1.6 }}>Datasite's product operating model. Connecting strategy to execution across the Atlassian ecosystem. The work is the report.</p>
-        <div className="tab-scroll" style={{ display: "flex", gap: 0, marginBottom: 28, borderBottom: `1px solid ${COLORS.greyDark}`, overflowX: "auto" }}>
-          {TABS.map(t => <button key={t.id} onClick={() => { setTab(t.id); setSel(null); setExpRole(null); setExpCross(null); setExpExt(null); setExpTier(null); setExpComm(null); }} style={{ background: "none", border: "none", borderBottom: tab === t.id ? `2px solid ${COLORS.orange}` : "2px solid transparent", color: tab === t.id ? COLORS.orange : COLORS.muted, fontSize: 14, fontWeight: 500, padding: "10px 22px", cursor: "pointer", fontFamily: "'DM Sans', sans-serif", transition: "all 0.15s ease", whiteSpace: "nowrap", flexShrink: 0 }}>{t.label}</button>)}
-        </div>
+  const reset=()=>{setSel(null);setExpRole(null);setExpCross(null);setExpExt(null);setExpTier(null);setExpComm(null)};
 
-        {/* HIERARCHY */}
-        {tab === "hierarchy" && <div>
-          <div style={{ display: "flex", gap: 24, alignItems: "flex-start" }}>
-            <div style={{ flex: "1 1 820px", overflow: "hidden" }}>
-              <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ width: "100%", maxWidth: 820 }}>
-                {[230,195,160,125,90].map((r, i) => <ellipse key={i} cx={coreX} cy={startY+gap*2} rx={r} ry={r*0.92} fill="none" stroke={TOOLS[toolOrder[i]].color} strokeWidth={1} opacity={0.1} strokeDasharray="4 6" />)}
-                <rect x={200} y={20} width={420} height={svgH-30} rx={16} fill="none" stroke={COLORS.greyDark} strokeWidth={1} strokeDasharray="6 4" opacity={0.4} />
-                <text x={coreX} y={svgH-4} textAnchor="middle" fill={COLORS.dim} fontSize="9" letterSpacing="0.15em">ATLASSIAN TEAMWORK GRAPH</text>
-                {layers.slice(0,-1).map((l,i) => { const n=layers[i+1]; return <g key={i}><line x1={l.x} y1={l.y+57} x2={n.x} y2={n.y-57} stroke={COLORS.greyDark} strokeWidth={1} opacity={0.3}/><polygon points={`${n.x-4},${n.y-61} ${n.x+4},${n.y-61} ${n.x},${n.y-55}`} fill={COLORS.greyDark} opacity={0.3}/></g>; })}
-                <text x={coreX+74} y={startY-22} fill={COLORS.dim} fontSize="8" letterSpacing="0.08em" textAnchor="start">REPORTING &#x2191;</text>
-                <text x={coreX-74} y={startY+gap*4+30} fill={COLORS.dim} fontSize="8" letterSpacing="0.08em" textAnchor="end">WORKFLOW &#x2191;</text>
-                <text x={80} y={38} textAnchor="middle" fill={COLORS.dim} fontSize="9" letterSpacing="0.1em">CROSS-CUTTING</text>
-                {CROSS_CUTTING.map((svc,i) => { const y=startY+i*84, a=expCross===svc.name; return <g key={svc.name} onClick={()=>{setExpCross(a?null:svc.name);setExpExt(null);setSel(null)}} style={{cursor:"pointer"}}><line x1={124} y1={y} x2={200} y2={y} stroke={COLORS.greyDark} strokeWidth={0.5} strokeDasharray="3 3" opacity={0.2}/>{a&&<circle cx={80} cy={y} r={40} fill="none" stroke={svc.color} strokeWidth={0.5} opacity={0.3}/>}<circle cx={80} cy={y} r={36} fill={a?`${svc.color}15`:`${svc.color}08`} stroke={svc.color} strokeWidth={a?1.5:1} opacity={a?0.8:0.4}/><text x={80} y={y-2} textAnchor="middle" fill={svc.color} fontSize="10" fontWeight="600">{svc.name}</text><text x={80} y={y+12} textAnchor="middle" fill={COLORS.dim} fontSize="6.5">{svc.desc.split(",")[0]}</text></g>; })}
-                <text x={svgW-70} y={38} textAnchor="middle" fill={COLORS.dim} fontSize="9" letterSpacing="0.1em">EXTERNAL DATA</text>
-                {EXTERNAL.map((ext,i) => { const y=startY+20+i*100, a=expExt===ext.name; return <g key={ext.name} onClick={()=>{setExpExt(a?null:ext.name);setExpCross(null);setSel(null)}} style={{cursor:"pointer"}}><line x1={620} y1={y} x2={svgW-124} y2={y} stroke={COLORS.greyDark} strokeWidth={0.5} strokeDasharray="3 3" opacity={0.2}/>{a&&<rect x={svgW-128} y={y-23} width={106} height={46} rx={8} fill="none" stroke={ext.color||COLORS.muted} strokeWidth={0.5} opacity={0.3}/>}<rect x={svgW-124} y={y-19} width={98} height={38} rx={7} fill={a?`${(ext.color||COLORS.muted)}15`:`${COLORS.greyDark}40`} stroke={a?(ext.color||COLORS.muted):COLORS.dim} strokeWidth={a?1.2:0.6} opacity={a?0.9:0.4}/><text x={svgW-75} y={y-2} textAnchor="middle" fill={a?(ext.color||COLORS.white):COLORS.body} fontSize="10" fontWeight="500">{ext.name}</text><text x={svgW-75} y={y+12} textAnchor="middle" fill={COLORS.dim} fontSize="7.5">{ext.desc}</text></g>; })}
-                {layers.map(l => { const t=TOOLS[l.key], s=sel===l.key; return <g key={l.key} onClick={()=>{setSel(s?null:l.key);setExpCross(null);setExpExt(null)}} style={{cursor:"pointer"}}>{s&&<circle cx={l.x} cy={l.y} r={63} fill="none" stroke={t.color} strokeWidth={0.5} opacity={0.3}/>}<circle cx={l.x} cy={l.y} r={55} fill={s?`${t.color}15`:`${t.color}08`} stroke={t.color} strokeWidth={s?2.2:1.2} opacity={s?1:0.7}/><foreignObject x={l.x-12} y={l.y-26} width={24} height={24}><div style={{display:"flex",alignItems:"center",justifyContent:"center",width:24,height:24}}><ToolIcon tool={l.key} size={22}/></div></foreignObject><text x={l.x} y={l.y+7} textAnchor="middle" fill={t.color} fontSize="14" fontWeight="600">{t.name}</text><text x={l.x} y={l.y+22} textAnchor="middle" fill={COLORS.body} fontSize="10">{t.layer}</text></g>; })}
-              </svg>
-            </div>
-            <div style={{ flex: "0 0 190px", paddingTop: 8 }}>
-              <div style={{ color: COLORS.dim, fontSize: 10, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 16 }}>Click any element to explore</div>
-              {toolOrder.map(tool => { const t=TOOLS[tool], s=sel===tool; return <div key={tool} onClick={()=>{setSel(s?null:tool);setExpCross(null);setExpExt(null)}} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 10px",marginBottom:3,borderRadius:6,cursor:"pointer",background:s?COLORS.surface:"transparent"}}><div style={{flexShrink:0,width:24,height:24,display:"flex",alignItems:"center",justifyContent:"center"}}><ToolIcon tool={tool} size={20}/></div><div><div style={{color:s?t.color:COLORS.body,fontSize:12,fontWeight:500}}>{t.fullName}</div><div style={{color:COLORS.dim,fontSize:10}}>{t.layer}</div></div></div>; })}
-              <div style={{ borderTop: `1px solid ${COLORS.greyDark}`, marginTop: 14, paddingTop: 14 }}>
-                <div style={{ color: COLORS.dim, fontSize: 10, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 10 }}>Cross-cutting</div>
-                {CROSS_CUTTING.map(svc => <div key={svc.name} style={{display:"flex",alignItems:"center",gap:8,padding:"4px 10px"}}><div style={{width:7,height:7,borderRadius:"50%",background:svc.color,opacity:0.6,flexShrink:0}}/><span style={{color:COLORS.body,fontSize:11}}>{svc.name}</span></div>)}
-              </div>
-              <div style={{ borderTop: `1px solid ${COLORS.greyDark}`, marginTop: 14, paddingTop: 14 }}>
-                <div style={{ color: COLORS.dim, fontSize: 10, textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 10 }}>External data</div>
-                {EXTERNAL.map(ext => <div key={ext.name} style={{display:"flex",alignItems:"center",gap:8,padding:"4px 10px"}}><div style={{width:7,height:7,borderRadius:"50%",background:ext.color||COLORS.muted,opacity:0.6,flexShrink:0}}/><span style={{color:COLORS.body,fontSize:11}}>{ext.name}</span></div>)}
-              </div>
-            </div>
-          </div>
-          <DetailPanel tool={sel} onClose={()=>setSel(null)} />
-          {crossItem && <ExpandPanel item={crossItem} type="Cross-cutting" onClose={()=>setExpCross(null)} />}
-          {extItem && <ExpandPanel item={extItem} type="External Data" onClose={()=>setExpExt(null)} />}
-        </div>}
+  return React.createElement("div",{style:{background:C.bg,minHeight:"100vh",padding:"36px 24px",fontFamily:"'DM Sans', sans-serif"}},
+    React.createElement("div",{style:{maxWidth:1060,margin:"0 auto"}},
+      // Header
+      React.createElement("div",{style:{display:"flex",alignItems:"center",gap:12,marginBottom:4}},React.createElement("div",{style:{width:20,height:14,border:`2px solid ${C.orange}`,borderRight:"none",borderBottom:"none"}}),React.createElement("span",{style:{color:C.muted,fontSize:12,textTransform:"uppercase",letterSpacing:"0.1em"}},"Product Operations")),
+      React.createElement("h1",{style:{color:C.orange,fontSize:36,fontWeight:700,margin:"8px 0 6px 0",letterSpacing:"-0.02em"}},"The Factory Floor View"),
+      React.createElement("p",{style:{color:C.muted,fontSize:15,margin:"0 0 28px 0",maxWidth:640,lineHeight:1.6}},"Datasite's product operating model. Connecting strategy to execution across the Atlassian ecosystem. The work is the report."),
+      // Tabs
+      React.createElement("div",{className:"tab-scroll",style:{display:"flex",gap:0,marginBottom:28,borderBottom:`1px solid ${C.greyDark}`,overflowX:"auto"}},TABS.map(t=>React.createElement("button",{key:t.id,onClick:()=>{setTab(t.id);reset()},style:{background:"none",border:"none",borderBottom:tab===t.id?`2px solid ${C.orange}`:"2px solid transparent",color:tab===t.id?C.orange:C.muted,fontSize:14,fontWeight:500,padding:"10px 22px",cursor:"pointer",fontFamily:"'DM Sans', sans-serif",transition:"all 0.15s ease",whiteSpace:"nowrap",flexShrink:0}},t.label))),
 
-        {/* PROCESS FLOW */}
-        {tab === "process" && <div>
-          <p style={{ color: COLORS.body, fontSize: 14, margin: "0 0 28px 0", lineHeight: 1.7 }}>Every initiative moves through three stages. Ideas enter through JPD, get tied to OKRs and go through the discovery template, move into development with value stream delivery, and are monitored post-release. Reporting flows through three layers: Delivery (Projects), Outcomes (Goals), and Strategic (Focus).</p>
-          <div style={{ background: COLORS.surface, border: `1px solid ${COLORS.greyDark}`, borderRadius: 10, padding: "18px 22px", marginBottom: 28 }}>
-            <div style={{ color: COLORS.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>Work Hierarchy</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              {[{ name: "JPD Idea", desc: "Persistent feature", color: COLORS.green }, { name: "Jira Epic", desc: "Delivery container", color: COLORS.teal }, { name: "Story / Task", desc: "Sprint-level work", color: COLORS.blue }].map((item, i) => (
-                <div key={item.name} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <div style={{ background: `${item.color}15`, border: `1px solid ${item.color}40`, borderRadius: 8, padding: "10px 16px" }}>
-                    <div style={{ color: item.color, fontSize: 13, fontWeight: 600 }}>{item.name}</div>
-                    <div style={{ color: COLORS.dim, fontSize: 11 }}>{item.desc}</div>
-                  </div>
-                  {i < 2 && <span style={{ color: COLORS.dim, fontSize: 16 }}>&rarr;</span>}
-                </div>
-              ))}
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-            {PROCESS_STEPS.map((step, i) => <div key={step.num} style={{ flex: "1 1 280px", background: COLORS.surface, border: `1px solid ${COLORS.greyDark}`, borderTop: `3px solid ${step.color}`, borderRadius: 10, padding: "22px 20px", position: "relative" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}><div style={{ width: 44, height: 44, borderRadius: "50%", border: `1.5px solid ${step.color}`, display: "flex", alignItems: "center", justifyContent: "center", color: step.color, fontSize: 15, fontWeight: 600 }}>{step.num}</div>{i < PROCESS_STEPS.length - 1 && <div style={{ position: "absolute", right: -9, top: "50%", transform: "translateY(-50%)", color: COLORS.dim, fontSize: 20, zIndex: 1 }}>&rsaquo;</div>}</div>
-              <div style={{ color: COLORS.white, fontSize: 16, fontWeight: 600, marginBottom: 8 }}>{step.name}</div>
-              <div style={{ color: COLORS.body, fontSize: 13, lineHeight: 1.6, marginBottom: 12 }}>{step.desc}</div>
-              <div style={{ color: COLORS.dim, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.08em", borderTop: `1px solid ${COLORS.greyDark}`, paddingTop: 10 }}>Primary tool: {step.tool}</div>
-            </div>)}
-          </div>
-          <div style={{ marginTop: 28, background: COLORS.surface, border: `1px solid ${COLORS.greyDark}`, borderRadius: 10, padding: "24px 28px" }}>
-            <div style={{ color: COLORS.orange, fontSize: 16, fontWeight: 600, marginBottom: 14 }}>Weekly Operating Rhythm</div>
-            <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
-              {[{ day: "Mon - Wed", action: "Delivery teams update Jira boards. JPD fields maintained. Goal Owners reminded if needed.", who: "Squads / PMs" }, { day: "Thursday AM", action: "PM and EM send bullets to Program Manager. Troika sync to align on status.", who: "Troika" }, { day: "Thursday EOD", action: "Atlassian Projects updated. Goals updated. Focus Value Stream narrative published.", who: "Program Managers / Goal Owners" }, { day: "Friday AM", action: "Leadership reviews Value Stream updates in Focus. Rovo agents available for on-demand reports, deep research, and AI-generated summaries across any initiative. Release Readout distributed.", who: "Pillar Leads / Execs / Release Readiness Manager" }].map(item => <div key={item.day} style={{ flex: "1 1 190px", borderLeft: `2px solid ${COLORS.orange}40`, paddingLeft: 14 }}><div style={{ color: COLORS.orange, fontSize: 13, fontWeight: 600, marginBottom: 6 }}>{item.day}</div><div style={{ color: COLORS.body, fontSize: 13, lineHeight: 1.6, marginBottom: 4 }}>{item.action}</div><div style={{ color: COLORS.dim, fontSize: 11 }}>{item.who}</div></div>)}
-            </div>
-          </div>
-          <div style={{ marginTop: 28, textAlign: "center", padding: "24px 0" }}><div style={{ color: COLORS.orange, fontSize: 22, fontWeight: 700, marginBottom: 6 }}>"The work is the report."</div><div style={{ color: COLORS.dim, fontSize: 13 }}>Radical visibility and transparency. No bespoke decks. No side spreadsheets.</div></div>
-        </div>}
+      // HIERARCHY TAB
+      tab==="hierarchy"&&React.createElement("div",null,
+        React.createElement("div",{style:{display:"flex",gap:24,alignItems:"flex-start"}},
+          React.createElement("div",{style:{flex:"1 1 820px",overflow:"hidden"}},
+            React.createElement("svg",{viewBox:`0 0 ${svgW} ${svgH}`,style:{width:"100%",maxWidth:820}},
+              [230,195,160,125,90].map((r,i)=>React.createElement("ellipse",{key:i,cx:cx,cy:sy+gap*2,rx:r,ry:r*0.92,fill:"none",stroke:TOOLS[to[i]].color,strokeWidth:1,opacity:0.1,strokeDasharray:"4 6"})),
+              React.createElement("rect",{x:200,y:20,width:420,height:svgH-30,rx:16,fill:"none",stroke:C.greyDark,strokeWidth:1,strokeDasharray:"6 4",opacity:0.4}),
+              React.createElement("text",{x:cx,y:svgH-4,textAnchor:"middle",fill:C.dim,fontSize:"9",letterSpacing:"0.15em"},"ATLASSIAN TEAMWORK GRAPH"),
+              layers.slice(0,-1).map((l,i)=>{const n=layers[i+1];return React.createElement("g",{key:i},React.createElement("line",{x1:l.x,y1:l.y+57,x2:n.x,y2:n.y-57,stroke:C.greyDark,strokeWidth:1,opacity:0.3}),React.createElement("polygon",{points:`${n.x-4},${n.y-61} ${n.x+4},${n.y-61} ${n.x},${n.y-55}`,fill:C.greyDark,opacity:0.3}))}),
+              React.createElement("text",{x:cx+74,y:sy-22,fill:C.dim,fontSize:"8",letterSpacing:"0.08em",textAnchor:"start"},"REPORTING \u2191"),
+              React.createElement("text",{x:cx-74,y:sy+gap*4+30,fill:C.dim,fontSize:"8",letterSpacing:"0.08em",textAnchor:"end"},"WORKFLOW \u2191"),
+              React.createElement("text",{x:80,y:38,textAnchor:"middle",fill:C.dim,fontSize:"9",letterSpacing:"0.1em"},"CROSS-CUTTING"),
+              CROSS.map((svc,i)=>{const y=sy+i*84,a=expCross===svc.name;return React.createElement("g",{key:svc.name,onClick:()=>{setExpCross(a?null:svc.name);setExpExt(null);setSel(null)},style:{cursor:"pointer"}},React.createElement("line",{x1:124,y1:y,x2:200,y2:y,stroke:C.greyDark,strokeWidth:0.5,strokeDasharray:"3 3",opacity:0.2}),a&&React.createElement("circle",{cx:80,cy:y,r:40,fill:"none",stroke:svc.color,strokeWidth:0.5,opacity:0.3}),React.createElement("circle",{cx:80,cy:y,r:36,fill:a?`${svc.color}15`:`${svc.color}08`,stroke:svc.color,strokeWidth:a?1.5:1,opacity:a?0.8:0.4}),React.createElement("text",{x:80,y:y-2,textAnchor:"middle",fill:svc.color,fontSize:"10",fontWeight:"600"},svc.name),React.createElement("text",{x:80,y:y+12,textAnchor:"middle",fill:C.dim,fontSize:"6.5"},svc.desc.split(",")[0]))}),
+              React.createElement("text",{x:svgW-70,y:38,textAnchor:"middle",fill:C.dim,fontSize:"9",letterSpacing:"0.1em"},"EXTERNAL DATA"),
+              EXT.map((ext,i)=>{const y=sy+20+i*100,a=expExt===ext.name;return React.createElement("g",{key:ext.name,onClick:()=>{setExpExt(a?null:ext.name);setExpCross(null);setSel(null)},style:{cursor:"pointer"}},React.createElement("line",{x1:620,y1:y,x2:svgW-124,y2:y,stroke:C.greyDark,strokeWidth:0.5,strokeDasharray:"3 3",opacity:0.2}),a&&React.createElement("rect",{x:svgW-128,y:y-23,width:106,height:46,rx:8,fill:"none",stroke:ext.color||C.muted,strokeWidth:0.5,opacity:0.3}),React.createElement("rect",{x:svgW-124,y:y-19,width:98,height:38,rx:7,fill:a?`${(ext.color||C.muted)}15`:`${C.greyDark}40`,stroke:a?(ext.color||C.muted):C.dim,strokeWidth:a?1.2:0.6,opacity:a?0.9:0.4}),React.createElement("text",{x:svgW-75,y:y-2,textAnchor:"middle",fill:a?(ext.color||C.white):C.body,fontSize:"10",fontWeight:"500"},ext.name),React.createElement("text",{x:svgW-75,y:y+12,textAnchor:"middle",fill:C.dim,fontSize:"7.5"},ext.desc))}),
+              layers.map(l=>{const t=TOOLS[l.key],s=sel===l.key;return React.createElement("g",{key:l.key,onClick:()=>{setSel(s?null:l.key);setExpCross(null);setExpExt(null)},style:{cursor:"pointer"}},s&&React.createElement("circle",{cx:l.x,cy:l.y,r:63,fill:"none",stroke:t.color,strokeWidth:0.5,opacity:0.3}),React.createElement("circle",{cx:l.x,cy:l.y,r:55,fill:s?`${t.color}15`:`${t.color}08`,stroke:t.color,strokeWidth:s?2.2:1.2,opacity:s?1:0.7}),React.createElement("foreignObject",{x:l.x-12,y:l.y-26,width:24,height:24},React.createElement("div",{style:{display:"flex",alignItems:"center",justifyContent:"center",width:24,height:24}},React.createElement(TI,{tool:l.key,size:22}))),React.createElement("text",{x:l.x,y:l.y+7,textAnchor:"middle",fill:t.color,fontSize:"14",fontWeight:"600"},t.name),React.createElement("text",{x:l.x,y:l.y+22,textAnchor:"middle",fill:C.body,fontSize:"10"},t.layer))})
+            )
+          ),
+          React.createElement("div",{style:{flex:"0 0 190px",paddingTop:8}},
+            React.createElement("div",{style:{color:C.dim,fontSize:10,textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:16}},"Click any element to explore"),
+            to.map(tool=>{const t=TOOLS[tool],s=sel===tool;return React.createElement("div",{key:tool,onClick:()=>{setSel(s?null:tool);setExpCross(null);setExpExt(null)},style:{display:"flex",alignItems:"center",gap:10,padding:"8px 10px",marginBottom:3,borderRadius:6,cursor:"pointer",background:s?C.surface:"transparent"}},React.createElement("div",{style:{flexShrink:0,width:24,height:24,display:"flex",alignItems:"center",justifyContent:"center"}},React.createElement(TI,{tool:tool,size:20})),React.createElement("div",null,React.createElement("div",{style:{color:s?t.color:C.body,fontSize:12,fontWeight:500}},t.fullName),React.createElement("div",{style:{color:C.dim,fontSize:10}},t.layer)))}),
+            React.createElement("div",{style:{borderTop:`1px solid ${C.greyDark}`,marginTop:14,paddingTop:14}},
+              React.createElement("div",{style:{color:C.dim,fontSize:10,textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:10}},"Cross-cutting"),
+              CROSS.map(svc=>React.createElement("div",{key:svc.name,style:{display:"flex",alignItems:"center",gap:8,padding:"4px 10px"}},React.createElement("div",{style:{width:7,height:7,borderRadius:"50%",background:svc.color,opacity:0.6,flexShrink:0}}),React.createElement("span",{style:{color:C.body,fontSize:11}},svc.name)))
+            ),
+            React.createElement("div",{style:{borderTop:`1px solid ${C.greyDark}`,marginTop:14,paddingTop:14}},
+              React.createElement("div",{style:{color:C.dim,fontSize:10,textTransform:"uppercase",letterSpacing:"0.1em",marginBottom:10}},"External data"),
+              EXT.map(ext=>React.createElement("div",{key:ext.name,style:{display:"flex",alignItems:"center",gap:8,padding:"4px 10px"}},React.createElement("div",{style:{width:7,height:7,borderRadius:"50%",background:ext.color||C.muted,opacity:0.6,flexShrink:0}}),React.createElement("span",{style:{color:C.body,fontSize:11}},ext.name)))
+            )
+          )
+        ),
+        React.createElement(DP,{tool:sel,onClose:()=>setSel(null)}),
+        ci&&React.createElement(EP,{item:ci,type:"Cross-cutting",onClose:()=>setExpCross(null)}),
+        ei&&React.createElement(EP,{item:ei,type:"External Data",onClose:()=>setExpExt(null)})
+      ),
 
-        {/* RELEASE READINESS */}
-        {tab === "release" && <div>
-          <p style={{ color: COLORS.body, fontSize: 14, margin: "0 0 12px 0", lineHeight: 1.7 }}>Every client-facing feature is tiered. The tier determines how much preparation time stakeholders get before release.</p>
-          <div style={{ background: COLORS.surface, border: `1px solid ${COLORS.greyDark}`, borderRadius: 10, padding: "18px 22px", marginBottom: 28 }}>
-            <div style={{ color: COLORS.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>Release Lifecycle</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-              {["JPD Idea approved", "Epics created", "Feature tiered", "Stakeholder prep", "Released to customers", "Post-release monitoring"].map((step, i) => (
-                <div key={step} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <div style={{ background: `${COLORS.orange}15`, border: `1px solid ${COLORS.orange}30`, borderRadius: 8, padding: "8px 14px" }}>
-                    <div style={{ color: COLORS.body, fontSize: 12, fontWeight: 500 }}>{step}</div>
-                  </div>
-                  {i < 5 && <span style={{ color: COLORS.dim, fontSize: 14 }}>&rarr;</span>}
-                </div>
-              ))}
-            </div>
-          </div>
+      // PROCESS TAB
+      tab==="process"&&React.createElement("div",null,
+        React.createElement("p",{style:{color:C.body,fontSize:14,margin:"0 0 28px 0",lineHeight:1.7}},"Every initiative moves through three stages. Ideas enter through JPD, get tied to OKRs and go through the discovery template, move into development with value stream delivery, and are monitored post-release. Reporting flows through three layers: Delivery (Projects), Outcomes (Goals), and Strategic (Focus)."),
+        React.createElement("div",{style:{background:C.surface,border:`1px solid ${C.greyDark}`,borderRadius:10,padding:"18px 22px",marginBottom:28}},
+          React.createElement("div",{style:{color:C.muted,fontSize:12,textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:10}},"Work Hierarchy"),
+          React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}},
+            [{name:"JPD Idea",desc:"Persistent feature",color:C.green},{name:"Jira Epic",desc:"Delivery container",color:C.teal},{name:"Story / Task",desc:"Sprint-level work",color:C.blue}].map((item,i)=>React.createElement("div",{key:item.name,style:{display:"flex",alignItems:"center",gap:10}},React.createElement("div",{style:{background:`${item.color}15`,border:`1px solid ${item.color}40`,borderRadius:8,padding:"10px 16px"}},React.createElement("div",{style:{color:item.color,fontSize:13,fontWeight:600}},item.name),React.createElement("div",{style:{color:C.dim,fontSize:11}},item.desc)),i<2&&React.createElement("span",{style:{color:C.dim,fontSize:16}},"\u2192")))
+          )
+        ),
+        React.createElement("div",{style:{display:"flex",gap:14,flexWrap:"wrap"}},STEPS.map((step,i)=>React.createElement("div",{key:step.num,style:{flex:"1 1 280px",background:C.surface,border:`1px solid ${C.greyDark}`,borderTop:`3px solid ${step.color}`,borderRadius:10,padding:"22px 20px",position:"relative"}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:12,marginBottom:12}},React.createElement("div",{style:{width:44,height:44,borderRadius:"50%",border:`1.5px solid ${step.color}`,display:"flex",alignItems:"center",justifyContent:"center",color:step.color,fontSize:15,fontWeight:600}},step.num),i<STEPS.length-1&&React.createElement("div",{style:{position:"absolute",right:-9,top:"50%",transform:"translateY(-50%)",color:C.dim,fontSize:20,zIndex:1}},"\u203A")),React.createElement("div",{style:{color:C.white,fontSize:16,fontWeight:600,marginBottom:8}},step.name),React.createElement("div",{style:{color:C.body,fontSize:13,lineHeight:1.6,marginBottom:12}},step.desc),React.createElement("div",{style:{color:C.dim,fontSize:11,textTransform:"uppercase",letterSpacing:"0.08em",borderTop:`1px solid ${C.greyDark}`,paddingTop:10}},"Primary tool: "+step.tool)))),
+        React.createElement("div",{style:{marginTop:28,background:C.surface,border:`1px solid ${C.greyDark}`,borderRadius:10,padding:"24px 28px"}},
+          React.createElement("div",{style:{color:C.orange,fontSize:16,fontWeight:600,marginBottom:14}},"Weekly Operating Rhythm"),
+          React.createElement("div",{style:{display:"flex",gap:18,flexWrap:"wrap"}},
+            [{day:"Mon - Wed",action:"Delivery teams update Jira boards. JPD fields maintained. Goal Owners reminded if needed.",who:"Squads / PMs"},{day:"Thursday AM",action:"PM and EM send bullets to Program Manager. Troika sync to align on status.",who:"Troika"},{day:"Thursday EOD",action:"Atlassian Projects updated. Goals updated. Focus Value Stream narrative published.",who:"Program Managers / Goal Owners"},{day:"Friday AM",action:"Leadership reviews Value Stream updates in Focus. Rovo agents available for on-demand reports, deep research, and AI-generated summaries across any initiative. Release Readout distributed.",who:"Pillar Leads / Execs / Release Readiness Manager"}].map(item=>React.createElement("div",{key:item.day,style:{flex:"1 1 190px",borderLeft:`2px solid ${C.orange}40`,paddingLeft:14}},React.createElement("div",{style:{color:C.orange,fontSize:13,fontWeight:600,marginBottom:6}},item.day),React.createElement("div",{style:{color:C.body,fontSize:13,lineHeight:1.6,marginBottom:4}},item.action),React.createElement("div",{style:{color:C.dim,fontSize:11}},item.who)))
+          )
+        ),
+        React.createElement("div",{style:{marginTop:28,textAlign:"center",padding:"24px 0"}},React.createElement("div",{style:{color:C.orange,fontSize:22,fontWeight:700,marginBottom:6}},'"The work is the report."'),React.createElement("div",{style:{color:C.dim,fontSize:13}},"Radical visibility and transparency. No bespoke decks. No side spreadsheets."))
+      ),
 
-          <div style={{ color: COLORS.orange, fontSize: 16, fontWeight: 600, marginBottom: 12 }}>Tiering Model</div>
-          <p style={{ color: COLORS.body, fontSize: 13, margin: "0 0 14px 0", lineHeight: 1.6 }}>Tiers determine stakeholder preparation time. Click any tier to see full detail.</p>
-          <div style={{ display: "flex", gap: 10, marginBottom: 4, flexWrap: "wrap" }}>
-            {TIERS.map(t => <div key={t.tier} onClick={() => setExpTier(expTier === t.tier ? null : t.tier)} style={{ flex: "1 1 200px", background: expTier === t.tier ? COLORS.surfaceHover : COLORS.surface, border: `1px solid ${expTier === t.tier ? t.color + "50" : COLORS.greyDark}`, borderTop: `3px solid ${t.color}`, borderRadius: 10, padding: "16px 18px", cursor: "pointer", transition: "border-color 0.15s ease" }}>
-              <div style={{ color: t.color, fontSize: 16, fontWeight: 700, marginBottom: 4 }}>{t.name}</div>
-              <div style={{ color: COLORS.body, fontSize: 13, marginBottom: 4 }}>{t.prepTime} prep</div>
-              <div style={{ color: COLORS.dim, fontSize: 11 }}>{t.examples.split(",")[0]}</div>
-            </div>)}
-          </div>
-          {expTier && (() => { const t = TIERS.find(x => x.tier === expTier); return t ? <div style={{ background: COLORS.surface, border: `1px solid ${t.color}30`, borderRadius: 10, padding: "20px 24px", marginTop: 18, animation: "fadeIn 0.2s ease" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><span style={{ color: t.color, fontSize: 18, fontWeight: 600 }}>{t.name}</span><button onClick={() => setExpTier(null)} style={{ background: "none", border: "none", color: COLORS.muted, cursor: "pointer", fontSize: 20 }}>x</button></div>
-            <p style={{ color: COLORS.body, fontSize: 14, lineHeight: 1.7, margin: "0 0 14px 0" }}>{t.desc}</p>
-            <div style={{ marginBottom: 12 }}><span style={{ color: COLORS.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>Triggers</span><p style={{ color: COLORS.body, fontSize: 13, margin: "4px 0 0 0" }}>{t.triggers}</p></div>
-            <div><span style={{ color: COLORS.muted, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em" }}>Examples</span><p style={{ color: COLORS.body, fontSize: 13, margin: "4px 0 0 0" }}>{t.examples}</p></div>
-          </div> : null; })()}
-          {!expTier && <div style={{ marginBottom: 28 }} />}
+      // RELEASE TAB
+      tab==="release"&&React.createElement("div",null,
+        React.createElement("p",{style:{color:C.body,fontSize:14,margin:"0 0 12px 0",lineHeight:1.7}},"Every client-facing feature is tiered. The tier determines how much preparation time stakeholders get before release."),
+        React.createElement("div",{style:{background:C.surface,border:`1px solid ${C.greyDark}`,borderRadius:10,padding:"18px 22px",marginBottom:28}},
+          React.createElement("div",{style:{color:C.muted,fontSize:12,textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:10}},"Release Lifecycle"),
+          React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}},["JPD Idea approved","Epics created","Feature tiered","Stakeholder prep","Released to customers","Post-release monitoring"].map((step,i)=>React.createElement("div",{key:step,style:{display:"flex",alignItems:"center",gap:8}},React.createElement("div",{style:{background:`${C.orange}15`,border:`1px solid ${C.orange}30`,borderRadius:8,padding:"8px 14px"}},React.createElement("div",{style:{color:C.body,fontSize:12,fontWeight:500}},step)),i<5&&React.createElement("span",{style:{color:C.dim,fontSize:14}},"\u2192"))))
+        ),
+        React.createElement("div",{style:{color:C.orange,fontSize:16,fontWeight:600,marginBottom:12}},"Tiering Model"),
+        React.createElement("p",{style:{color:C.body,fontSize:13,margin:"0 0 14px 0",lineHeight:1.6}},"Tiers determine stakeholder preparation time. Click any tier to see full detail."),
+        React.createElement("div",{style:{display:"flex",gap:10,marginBottom:4,flexWrap:"wrap"}},TIERS.map(t=>React.createElement("div",{key:t.tier,onClick:()=>setExpTier(expTier===t.tier?null:t.tier),style:{flex:"1 1 200px",background:expTier===t.tier?C.surfaceHover:C.surface,border:`1px solid ${expTier===t.tier?t.color+"50":C.greyDark}`,borderTop:`3px solid ${t.color}`,borderRadius:10,padding:"16px 18px",cursor:"pointer",transition:"border-color 0.15s ease"}},React.createElement("div",{style:{color:t.color,fontSize:16,fontWeight:700,marginBottom:4}},t.name),React.createElement("div",{style:{color:C.body,fontSize:13,marginBottom:4}},t.prepTime+" prep"),React.createElement("div",{style:{color:C.dim,fontSize:11}},t.examples.split(",")[0])))),
+        expTier&&(()=>{const t=TIERS.find(x=>x.tier===expTier);return t?React.createElement("div",{style:{background:C.surface,border:`1px solid ${t.color}30`,borderRadius:10,padding:"20px 24px",marginTop:18,animation:"fadeIn 0.2s ease"}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}},React.createElement("span",{style:{color:t.color,fontSize:18,fontWeight:600}},t.name),React.createElement("button",{onClick:()=>setExpTier(null),style:{background:"none",border:"none",color:C.muted,cursor:"pointer",fontSize:20}},"x")),React.createElement("p",{style:{color:C.body,fontSize:14,lineHeight:1.7,margin:"0 0 14px 0"}},t.desc),React.createElement("div",{style:{marginBottom:12}},React.createElement("span",{style:{color:C.muted,fontSize:12,textTransform:"uppercase",letterSpacing:"0.05em"}},"Triggers"),React.createElement("p",{style:{color:C.body,fontSize:13,margin:"4px 0 0 0"}},t.triggers)),React.createElement("div",null,React.createElement("span",{style:{color:C.muted,fontSize:12,textTransform:"uppercase",letterSpacing:"0.05em"}},"Examples"),React.createElement("p",{style:{color:C.body,fontSize:13,margin:"4px 0 0 0"}},t.examples))):null})(),
+        !expTier&&React.createElement("div",{style:{marginBottom:28}}),
+        React.createElement("div",{style:{color:C.orange,fontSize:16,fontWeight:600,marginBottom:12}},"Release Phases"),
+        React.createElement("p",{style:{color:C.body,fontSize:13,margin:"0 0 14px 0",lineHeight:1.6}},"Release phases clarify what type of rollout a deliverable will have. These are determined by product with feedback from primary stakeholders."),
+        React.createElement("div",{style:{display:"flex",gap:12,marginBottom:28,flexWrap:"wrap"}},REL_PHASES.map((p,i)=>React.createElement("div",{key:p.name,style:{flex:"1 1 280px",background:C.surface,border:`1px solid ${C.greyDark}`,borderLeft:`3px solid ${p.color}`,borderRadius:10,padding:"18px 20px",position:"relative"}},i<REL_PHASES.length-1&&React.createElement("div",{style:{position:"absolute",right:-9,top:"50%",transform:"translateY(-50%)",color:C.dim,fontSize:20,zIndex:1}},"\u203A"),React.createElement("div",{style:{color:p.color,fontSize:15,fontWeight:600,marginBottom:6}},p.name),React.createElement("div",{style:{color:C.body,fontSize:13,lineHeight:1.6}},p.desc)))),
+        React.createElement("div",{style:{color:C.orange,fontSize:16,fontWeight:600,marginBottom:12}},"Communications Cadence"),
+        React.createElement("p",{style:{color:C.body,fontSize:13,margin:"0 0 14px 0",lineHeight:1.6}},"How release information flows across the organisation. Click any item for detail."),
+        React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:8}},REL_COMMS.map(c=>{const isExp=expComm===c.name;return React.createElement("div",{key:c.name,onClick:()=>setExpComm(isExp?null:c.name),style:{background:isExp?C.surfaceHover:C.surface,border:`1px solid ${isExp?C.orange+"50":C.greyDark}`,borderRadius:10,padding:"16px 20px",cursor:"pointer",transition:"border-color 0.15s ease"}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8}},React.createElement("div",{style:{color:C.white,fontSize:14,fontWeight:600}},c.name),React.createElement("div",{style:{display:"flex",gap:12}},React.createElement("span",{style:{color:C.orange,fontSize:12}},c.cadence),React.createElement("span",{style:{color:C.dim,fontSize:12}},c.owner))),isExp&&React.createElement("div",{style:{marginTop:12,paddingTop:12,borderTop:`1px solid ${C.greyDark}`,animation:"fadeIn 0.2s ease"}},React.createElement("div",{style:{marginBottom:10}},React.createElement("span",{style:{color:C.muted,fontSize:11,textTransform:"uppercase",letterSpacing:"0.05em"}},"Channel"),React.createElement("p",{style:{color:C.body,fontSize:13,margin:"4px 0 0 0"}},c.channel)),React.createElement("div",null,React.createElement("span",{style:{color:C.muted,fontSize:11,textTransform:"uppercase",letterSpacing:"0.05em"}},"Details"),React.createElement("p",{style:{color:C.body,fontSize:13,lineHeight:1.6,margin:"4px 0 0 0"}},c.desc))))})),
+        React.createElement("div",{style:{marginTop:28,background:C.surface,border:`1px solid ${C.greyDark}`,borderRadius:10,padding:"20px 24px"}},
+          React.createElement("div",{style:{color:C.orange,fontSize:14,fontWeight:600,marginBottom:10}},"Key Definitions"),
+          React.createElement("div",{style:{display:"flex",gap:16,flexWrap:"wrap"}},
+            [{term:"Due Date",def:"Feature is in Prod (or Stage) behind a feature flag. Designs finalised. 'Pencils down.' Stakeholders can begin prep."},{term:"Release Date",def:"Feature goes to customers. Flag enabled, GA. The gap between Due Date and Release Date is determined by tier."},{term:"Done Date",def:"All delivery work complete, feature released to customers, and any tidy-up tickets finished. This is when the team can fully move on."},{term:"Tier",def:"Level of stakeholder preparation needed. Tier 1 (highest) to Tier 4 (lowest). N/A for non-client-facing work."},{term:"Feature Overview",def:"Comprehensive Confluence document covering what, why, who, how. Written by PM, linked from Jira. Required before tiering."}].map(d=>React.createElement("div",{key:d.term,style:{flex:"1 1 180px"}},React.createElement("div",{style:{color:C.white,fontSize:13,fontWeight:600,marginBottom:4}},d.term),React.createElement("div",{style:{color:C.body,fontSize:12,lineHeight:1.6}},d.def)))
+          )
+        )
+      ),
 
-          <div style={{ color: COLORS.orange, fontSize: 16, fontWeight: 600, marginBottom: 12 }}>Release Phases</div>
-          <p style={{ color: COLORS.body, fontSize: 13, margin: "0 0 14px 0", lineHeight: 1.6 }}>Release phases clarify what type of rollout a deliverable will have. These are determined by product with feedback from primary stakeholders.</p>
-          <div style={{ display: "flex", gap: 12, marginBottom: 28, flexWrap: "wrap" }}>
-            {RELEASE_PHASES.map((p, i) => <div key={p.name} style={{ flex: "1 1 280px", background: COLORS.surface, border: `1px solid ${COLORS.greyDark}`, borderLeft: `3px solid ${p.color}`, borderRadius: 10, padding: "18px 20px", position: "relative" }}>
-              {i < RELEASE_PHASES.length - 1 && <div style={{ position: "absolute", right: -9, top: "50%", transform: "translateY(-50%)", color: COLORS.dim, fontSize: 20, zIndex: 1 }}>&rsaquo;</div>}
-              <div style={{ color: p.color, fontSize: 15, fontWeight: 600, marginBottom: 6 }}>{p.name}</div>
-              <div style={{ color: COLORS.body, fontSize: 13, lineHeight: 1.6 }}>{p.desc}</div>
-            </div>)}
-          </div>
+      // RACI TAB
+      tab==="raci"&&React.createElement("div",null,
+        React.createElement("p",{style:{color:C.body,fontSize:14,margin:"0 0 10px 0",lineHeight:1.7}},"Who is responsible for what across each tool in the Factory Floor. This matrix defines accountability so status flows up without chasing."),
+        React.createElement("div",{style:{display:"flex",gap:14,marginBottom:22,flexWrap:"wrap"}},[{l:"A",label:"Accountable",c:C.orange},{l:"R",label:"Responsible",c:C.green},{l:"C",label:"Consulted",c:C.blue},{l:"I",label:"Informed",c:C.dim}].map(i=>React.createElement("div",{key:i.l,style:{display:"flex",alignItems:"center",gap:8}},React.createElement("span",{style:{display:"inline-flex",alignItems:"center",justifyContent:"center",width:26,height:26,borderRadius:4,fontSize:11,fontWeight:700,background:`${i.c}20`,color:i.c,border:`1px solid ${i.c}40`}},i.l),React.createElement("span",{style:{color:C.body,fontSize:13}},i.label)))),
+        React.createElement("div",{style:{overflowX:"auto"}},
+          React.createElement("table",{style:{width:"100%",borderCollapse:"collapse",minWidth:720}},
+            React.createElement("thead",null,React.createElement("tr",null,React.createElement("th",{style:{textAlign:"left",padding:"12px 14px",borderBottom:`1px solid ${C.greyDark}`,color:C.muted,fontSize:12,fontWeight:600,textTransform:"uppercase",letterSpacing:"0.05em"}},"Tool"),RACI_ROLES.map(r=>React.createElement("th",{key:r.key,style:{textAlign:"center",padding:"12px 10px",borderBottom:`1px solid ${C.greyDark}`,color:C.muted,fontSize:11,fontWeight:600,textTransform:"uppercase",letterSpacing:"0.05em",minWidth:100},title:r.tip||""},r.label,r.tip&&React.createElement("span",{style:{display:"inline-block",marginLeft:4,width:14,height:14,borderRadius:"50%",background:`${C.orange}20`,color:C.orange,fontSize:9,fontWeight:700,textAlign:"center",lineHeight:"14px",verticalAlign:"middle",cursor:"help"}},"?"))))),
+            React.createElement("tbody",null,to.map(tool=>{const t=TOOLS[tool];return React.createElement("tr",{key:tool,onClick:()=>setSel(sel===tool?null:tool),style:{cursor:"pointer",background:sel===tool?C.surface:"transparent"}},React.createElement("td",{style:{padding:"14px",borderBottom:`1px solid ${C.greyDark}`}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},React.createElement(TI,{tool:tool,size:20}),React.createElement("div",null,React.createElement("div",{style:{color:t.color,fontSize:13,fontWeight:600}},t.fullName),React.createElement("div",{style:{color:C.dim,fontSize:11}},t.cadence)))),RACI_ROLES.map(r=>React.createElement("td",{key:r.key,style:{textAlign:"center",padding:"14px 10px",borderBottom:`1px solid ${C.greyDark}`}},React.createElement(RB,{value:t.raci[r.key]}))))}))
+          )
+        ),
+        sel&&React.createElement("div",{style:{marginTop:18,background:C.surface,border:`1px solid ${TOOLS[sel].color}30`,borderRadius:10,padding:"18px 24px",animation:"fadeIn 0.2s ease"}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:10}},React.createElement(TI,{tool:sel,size:22}),React.createElement("span",{style:{color:TOOLS[sel].color,fontSize:16,fontWeight:600}},TOOLS[sel].fullName),React.createElement("button",{onClick:()=>setSel(null),style:{marginLeft:"auto",background:"none",border:"none",color:C.muted,cursor:"pointer",fontSize:18}},"x")),React.createElement("p",{style:{color:C.body,fontSize:13,lineHeight:1.7,margin:0}},TOOLS[sel].purpose))
+      ),
 
-          <div style={{ color: COLORS.orange, fontSize: 16, fontWeight: 600, marginBottom: 12 }}>Communications Cadence</div>
-          <p style={{ color: COLORS.body, fontSize: 13, margin: "0 0 14px 0", lineHeight: 1.6 }}>How release information flows across the organisation. Click any item for detail.</p>          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {RELEASE_COMMS.map(c => { const isExp = expComm === c.name; return <div key={c.name} onClick={() => setExpComm(isExp ? null : c.name)} style={{ background: isExp ? COLORS.surfaceHover : COLORS.surface, border: `1px solid ${isExp ? COLORS.orange + "50" : COLORS.greyDark}`, borderRadius: 10, padding: "16px 20px", cursor: "pointer", transition: "border-color 0.15s ease" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                <div style={{ color: COLORS.white, fontSize: 14, fontWeight: 600 }}>{c.name}</div>
-                <div style={{ display: "flex", gap: 12 }}>
-                  <span style={{ color: COLORS.orange, fontSize: 12 }}>{c.cadence}</span>
-                  <span style={{ color: COLORS.dim, fontSize: 12 }}>{c.owner}</span>
-                </div>
-              </div>
-              {isExp && <div style={{ marginTop: 12, paddingTop: 12, borderTop: `1px solid ${COLORS.greyDark}`, animation: "fadeIn 0.2s ease" }}>
-                <div style={{ marginBottom: 10 }}><span style={{ color: COLORS.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em" }}>Channel</span><p style={{ color: COLORS.body, fontSize: 13, margin: "4px 0 0 0" }}>{c.channel}</p></div>
-                <div><span style={{ color: COLORS.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em" }}>Details</span><p style={{ color: COLORS.body, fontSize: 13, lineHeight: 1.6, margin: "4px 0 0 0" }}>{c.desc}</p></div>
-              </div>}
-            </div>; })}
-          </div>
+      // ENABLEMENT TAB
+      tab==="enablement"&&React.createElement("div",null,
+        React.createElement("p",{style:{color:C.body,fontSize:14,margin:"0 0 22px 0",lineHeight:1.7}},"How each role participates in the Factory Floor. This is the \"how to use it\" guide: what each person should be doing, which tools they interact with, and the patterns to avoid."),
+        ENB.map((r,i)=>{const isExp=expRole===i;return React.createElement("div",{key:r.role,onClick:()=>setExpRole(isExp?null:i),style:{background:C.surface,border:`1px solid ${isExp?C.orange+"50":C.greyDark}`,borderRadius:10,padding:"18px 24px",marginBottom:10,cursor:"pointer",transition:"border-color 0.15s ease"}},
+          React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},
+            React.createElement("div",null,React.createElement("div",{style:{color:C.white,fontSize:16,fontWeight:600,marginBottom:3}},r.role),React.createElement("div",{style:{color:C.orange,fontSize:13,fontStyle:"italic"}},r.goal)),
+            React.createElement("div",{style:{display:"flex",gap:6}},r.tools.map(t=>{const tk=t.toLowerCase()==="focus"?"focus":t.toLowerCase()==="goals"?"goals":t.toLowerCase()==="projects"?"projects":t.toLowerCase()==="jira"?"jira":t.toLowerCase()==="jpd"?"jpd":null;return tk?React.createElement("div",{key:t,style:{width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center"}},React.createElement(TI,{tool:tk,size:20})):React.createElement("span",{key:t,style:{color:C.dim,fontSize:11,padding:"5px 8px",background:C.greyDark,borderRadius:4}},t)}))
+          ),
+          isExp&&React.createElement("div",{style:{marginTop:16,paddingTop:16,borderTop:`1px solid ${C.greyDark}`,animation:"fadeIn 0.2s ease"}},
+            React.createElement("div",{style:{marginBottom:14}},React.createElement("span",{style:{color:C.muted,fontSize:11,textTransform:"uppercase",letterSpacing:"0.05em"}},"How they use the Factory Floor"),React.createElement("p",{style:{color:C.body,fontSize:13,lineHeight:1.7,margin:"8px 0 0 0"}},r.how)),
+            React.createElement("div",{style:{background:`${C.red}10`,border:`1px solid ${C.red}20`,borderRadius:8,padding:"12px 16px"}},React.createElement("span",{style:{color:C.red,fontSize:11,textTransform:"uppercase",letterSpacing:"0.05em",fontWeight:600}},"Anti-pattern"),React.createElement("p",{style:{color:C.body,fontSize:13,lineHeight:1.6,margin:"6px 0 0 0"}},r.anti))
+          )
+        )})
+      ),
 
-          <div style={{ marginTop: 28, background: COLORS.surface, border: `1px solid ${COLORS.greyDark}`, borderRadius: 10, padding: "20px 24px" }}>
-            <div style={{ color: COLORS.orange, fontSize: 14, fontWeight: 600, marginBottom: 10 }}>Key Definitions</div>
-            <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
-              {[{ term: "Due Date", def: "Feature is in Prod (or Stage) behind a feature flag. Designs finalised. 'Pencils down.' Stakeholders can begin prep." }, { term: "Release Date", def: "Feature goes to customers. Flag enabled, GA. The gap between Due Date and Release Date is determined by tier." }, { term: "Tier", def: "Level of stakeholder preparation needed. Tier 1 (highest) to Tier 4 (lowest). N/A for non-client-facing work." }, { term: "Done Date", def: "All delivery work complete, feature released to customers, and any tidy-up tickets finished. This is when the team can fully move on." }, { term: "Feature Overview", def: "Comprehensive Confluence document covering what, why, who, how. Written by PM, linked from Jira. Required before tiering." }].map(d => <div key={d.term} style={{ flex: "1 1 220px" }}><div style={{ color: COLORS.white, fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{d.term}</div><div style={{ color: COLORS.body, fontSize: 12, lineHeight: 1.6 }}>{d.def}</div></div>)}
-            </div>
-          </div>
-        </div>}
+      // ONBOARDING TAB
+      tab==="onboarding"&&React.createElement("div",null,
+        React.createElement("div",{style:{background:C.surface,border:`1px solid ${C.orange}30`,borderRadius:10,padding:"20px 24px",marginBottom:28}},React.createElement("div",{style:{color:C.orange,fontSize:16,fontWeight:600,marginBottom:8}},"Onboarding to the Factory Floor"),React.createElement("p",{style:{color:C.body,fontSize:14,lineHeight:1.7,margin:0}},"When a new business unit joins the Datasite ecosystem, they onboard to the Factory Floor in five phases, starting with Discovery. This is not just tool provisioning. It is plugging into a shared intelligence layer so their work, people, and goals become visible, searchable, and AI-accessible alongside everything else in the system. Blueflame AI is the first acquisition partner to go through this process.")),
+        React.createElement("div",{style:{display:"flex",gap:12,flexWrap:"wrap",marginBottom:28}},ONB.map((p,i)=>React.createElement("div",{key:p.phase,style:{flex:"1 1 180px",background:C.surface,border:`1px solid ${C.greyDark}`,borderTop:`3px solid ${C.orange}`,borderRadius:10,padding:"18px 16px",position:"relative"}},
+          i<ONB.length-1&&React.createElement("div",{style:{position:"absolute",right:-8,top:"50%",transform:"translateY(-50%)",color:C.dim,fontSize:18,zIndex:1}},"\u203A"),
+          React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:12}},React.createElement("div",{style:{width:36,height:36,borderRadius:"50%",border:`1.5px solid ${C.orange}`,display:"flex",alignItems:"center",justifyContent:"center",color:C.orange,fontSize:14,fontWeight:600}},p.phase),React.createElement("div",null,React.createElement("div",{style:{color:C.white,fontSize:14,fontWeight:600}},p.name),React.createElement("div",{style:{color:C.dim,fontSize:11}},p.duration))),
+          React.createElement("div",{style:{marginBottom:12}},p.items.map((item,j)=>React.createElement("div",{key:j,style:{color:C.body,fontSize:12,lineHeight:1.6,padding:"4px 0",borderBottom:j<p.items.length-1?`1px solid ${C.greyDark}40`:"none"}},item))),
+          React.createElement("div",{style:{color:C.dim,fontSize:10,textTransform:"uppercase",letterSpacing:"0.08em",borderTop:`1px solid ${C.greyDark}`,paddingTop:10}},p.tools.join(" / "))
+        ))),
+        React.createElement("div",{style:{background:C.surface,border:`1px solid ${C.greyDark}`,borderRadius:10,padding:"24px 28px"}},
+          React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:14}},React.createElement("div",{style:{width:12,height:12,borderRadius:"50%",background:C.teal}}),React.createElement("div",{style:{color:C.white,fontSize:16,fontWeight:600}},"Case Study: Blueflame AI")),
+          React.createElement("div",{style:{display:"flex",gap:24,flexWrap:"wrap"}},
+            React.createElement("div",{style:{flex:"1 1 280px"}},React.createElement("span",{style:{color:C.muted,fontSize:11,textTransform:"uppercase",letterSpacing:"0.05em"}},"Context"),React.createElement("p",{style:{color:C.body,fontSize:13,lineHeight:1.7,margin:"8px 0 0 0"}},"Blueflame AI is an AI-native B2B enterprise startup acquired into the Datasite Group. As the first acquisition partner onboarding to the Factory Floor, they serve as the template for how future partners integrate into the shared operating model.")),
+            React.createElement("div",{style:{flex:"1 1 280px"}},React.createElement("span",{style:{color:C.muted,fontSize:11,textTransform:"uppercase",letterSpacing:"0.05em"}},"What integration looks like"),React.createElement("p",{style:{color:C.body,fontSize:13,lineHeight:1.7,margin:"8px 0 0 0"}},"Blueflame's work, people, and goals become visible inside the same Teamwork Graph that Datasite Enterprise already operates in. Their JPD Ideas link to Group-level focus areas. Their delivery status is consumable in Focus alongside every other business unit. One operating model, shared intelligence."))
+          )
+        )
+      ),
 
-        {/* RACI */}
-        {tab === "raci" && <div>
-          <p style={{ color: COLORS.body, fontSize: 14, margin: "0 0 10px 0", lineHeight: 1.7 }}>Who is responsible for what across each tool in the Factory Floor. This matrix defines accountability so status flows up without chasing.</p>
-          <div style={{ display: "flex", gap: 14, marginBottom: 22, flexWrap: "wrap" }}>
-            {[{ l: "A", label: "Accountable", c: COLORS.orange }, { l: "R", label: "Responsible", c: COLORS.green }, { l: "C", label: "Consulted", c: COLORS.blue }, { l: "I", label: "Informed", c: COLORS.dim }].map(i => <div key={i.l} style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 26, height: 26, borderRadius: 4, fontSize: 11, fontWeight: 700, background: `${i.c}20`, color: i.c, border: `1px solid ${i.c}40` }}>{i.l}</span><span style={{ color: COLORS.body, fontSize: 13 }}>{i.label}</span></div>)}
-          </div>
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 720 }}>
-              <thead><tr><th style={{ textAlign: "left", padding: "12px 14px", borderBottom: `1px solid ${COLORS.greyDark}`, color: COLORS.muted, fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Tool</th>{RACI_ROLES.map(r => <th key={r.key} style={{ textAlign: "center", padding: "12px 10px", borderBottom: `1px solid ${COLORS.greyDark}`, color: COLORS.muted, fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", minWidth: 100, position: "relative" }} title={r.tip || ""}>{r.label}{r.tip && <span style={{ display: "inline-block", marginLeft: 4, width: 14, height: 14, borderRadius: "50%", background: `${COLORS.orange}20`, color: COLORS.orange, fontSize: 9, fontWeight: 700, textAlign: "center", lineHeight: "14px", verticalAlign: "middle", cursor: "help" }}>?</span>}</th>)}</tr></thead>
-              <tbody>{toolOrder.map(tool => { const t = TOOLS[tool]; return <tr key={tool} onClick={() => setSel(sel === tool ? null : tool)} style={{ cursor: "pointer", background: sel === tool ? COLORS.surface : "transparent" }}><td style={{ padding: "14px", borderBottom: `1px solid ${COLORS.greyDark}` }}><div style={{ display: "flex", alignItems: "center", gap: 10 }}><ToolIcon tool={tool} size={20} /><div><div style={{ color: t.color, fontSize: 13, fontWeight: 600 }}>{t.fullName}</div><div style={{ color: COLORS.dim, fontSize: 11 }}>{t.cadence}</div></div></div></td>{RACI_ROLES.map(r => <td key={r.key} style={{ textAlign: "center", padding: "14px 10px", borderBottom: `1px solid ${COLORS.greyDark}` }}><RaciBadge value={t.raci[r.key]} /></td>)}</tr>; })}</tbody>
-            </table>
-          </div>
-          {sel && <div style={{ marginTop: 18, background: COLORS.surface, border: `1px solid ${TOOLS[sel].color}30`, borderRadius: 10, padding: "18px 24px", animation: "fadeIn 0.2s ease" }}><div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}><ToolIcon tool={sel} size={22} /><span style={{ color: TOOLS[sel].color, fontSize: 16, fontWeight: 600 }}>{TOOLS[sel].fullName}</span><button onClick={() => setSel(null)} style={{ marginLeft: "auto", background: "none", border: "none", color: COLORS.muted, cursor: "pointer", fontSize: 18 }}>x</button></div><p style={{ color: COLORS.body, fontSize: 13, lineHeight: 1.7, margin: 0 }}>{TOOLS[sel].purpose}</p></div>}
-        </div>}
+      // ECOSYSTEM TAB
+      tab==="ecosystem"&&React.createElement("div",null,
+        React.createElement("p",{style:{color:C.body,fontSize:14,margin:"0 0 22px 0",lineHeight:1.7}},"The complete Atlassian ecosystem at Datasite. All tools, their roles, and how data flows between them. The core reporting stack operates across three layers: Strategic (Focus), Outcomes (Goals), and Delivery (Projects)."),
+        React.createElement("div",{style:{color:C.orange,fontSize:14,fontWeight:600,marginBottom:12,textTransform:"uppercase",letterSpacing:"0.08em"}},"Core Reporting Stack (Top-Down)"),
+        React.createElement("div",{style:{display:"flex",gap:10,marginBottom:28,flexWrap:"wrap",alignItems:"center"}},to.map((tool,i)=>{const t=TOOLS[tool];return React.createElement("div",{key:tool,style:{display:"flex",alignItems:"center",gap:10}},React.createElement("div",{onClick:()=>{setSel(tool);setTab("hierarchy")},style:{background:C.surface,border:`1px solid ${t.color}50`,borderRadius:10,padding:"14px 18px",cursor:"pointer",minWidth:120,display:"flex",alignItems:"center",gap:10}},React.createElement(TI,{tool:tool,size:22}),React.createElement("div",null,React.createElement("div",{style:{color:t.color,fontSize:13,fontWeight:600}},t.name),React.createElement("div",{style:{color:C.dim,fontSize:11}},t.layer))),i<to.length-1&&React.createElement("span",{style:{color:C.dim,fontSize:16}},"\u2192"))})),
+        React.createElement("div",{style:{color:C.body,fontSize:14,fontWeight:600,marginBottom:12,textTransform:"uppercase",letterSpacing:"0.08em"}},"Cross-Cutting Services"),
+        React.createElement("div",{style:{display:"flex",gap:10,marginBottom:4,flexWrap:"wrap"}},CROSS.map(svc=>React.createElement("div",{key:svc.name,onClick:()=>setExpCross(expCross===svc.name?null:svc.name),style:{background:expCross===svc.name?C.surfaceHover:C.surface,border:`1px solid ${expCross===svc.name?svc.color+"50":C.greyDark}`,borderRadius:10,padding:"14px 18px",flex:"1 1 130px",cursor:"pointer",transition:"border-color 0.15s ease"}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:3}},React.createElement("div",{style:{width:9,height:9,borderRadius:"50%",background:svc.color,opacity:0.7}}),React.createElement("span",{style:{color:expCross===svc.name?svc.color:C.white,fontSize:13,fontWeight:500}},svc.name)),React.createElement("div",{style:{color:C.dim,fontSize:11}},svc.desc.split(",")[0])))),
+        ci&&React.createElement(EP,{item:ci,type:"Cross-cutting",onClose:()=>setExpCross(null)}),
+        !expCross&&React.createElement("div",{style:{marginBottom:28}}),
+        React.createElement("div",{style:{color:C.body,fontSize:14,fontWeight:600,marginBottom:12,textTransform:"uppercase",letterSpacing:"0.08em"}},"External Data Sources"),
+        React.createElement("div",{style:{display:"flex",gap:10,marginBottom:4,flexWrap:"wrap"}},EXT.map(ext=>React.createElement("div",{key:ext.name,onClick:()=>setExpExt(expExt===ext.name?null:ext.name),style:{background:expExt===ext.name?C.surfaceHover:C.surface,border:`1px solid ${expExt===ext.name?(ext.color||C.muted)+"50":C.greyDark}`,borderRadius:10,padding:"14px 18px",flex:"1 1 130px",cursor:"pointer",transition:"border-color 0.15s ease"}},React.createElement("div",{style:{color:expExt===ext.name?(ext.color||C.white):C.white,fontSize:13,fontWeight:500,marginBottom:3}},ext.name),React.createElement("div",{style:{color:C.dim,fontSize:11}},ext.desc)))),
+        ei&&React.createElement(EP,{item:ei,type:"External Data",onClose:()=>setExpExt(null)}),
+        !expExt&&React.createElement("div",{style:{marginBottom:28}}),
+        React.createElement("div",{style:{background:C.surface,border:`1px solid ${C.orange}30`,borderRadius:10,padding:"24px 28px",marginBottom:28}},React.createElement("div",{style:{color:C.orange,fontSize:16,fontWeight:600,marginBottom:10}},"The Teamwork Graph"),React.createElement("p",{style:{color:C.body,fontSize:13,lineHeight:1.7,margin:0}},"The data intelligence layer beneath every tool. All interactions, updates, and information across the Atlassian ecosystem are piped into the Teamwork Graph. This is what powers Rovo's AI search and agents, cross-tool analytics, and automated status roll-ups from Goals into Focus."),React.createElement("p",{style:{color:C.body,fontSize:13,lineHeight:1.7,margin:"12px 0 0 0"}},"When a new business unit onboards to the Factory Floor, they are not just adopting tools. They are plugging into a shared intelligence layer. Their work, people, and goals become immediately visible, searchable, and AI-accessible alongside everything Datasite Enterprise already has in the system. This is what makes the Factory Floor a platform, not a process.")),
+        React.createElement("div",{style:{display:"flex",gap:14,flexWrap:"wrap"}},[{stat:"8,600+",label:"Meetings saved via Loom",sub:"$500k+ savings vs $58k cost"},{stat:"$1.1M",label:"Total savings from Product Ops",sub:"Redundant apps + Looker replacement"},{stat:"762%",label:"ROI on Loom",sub:"Async video replacing live meetings"},{stat:"7 months",label:"Time to build",sub:"During 2 re-orgs, a layoff, and Liberation Day"}].map(i=>React.createElement("div",{key:i.stat,style:{flex:"1 1 190px",background:C.surface,border:`1px solid ${C.greyDark}`,borderRadius:10,padding:"18px 20px",textAlign:"center"}},React.createElement("div",{style:{color:C.orange,fontSize:28,fontWeight:700,marginBottom:6}},i.stat),React.createElement("div",{style:{color:C.white,fontSize:13,fontWeight:500,marginBottom:3}},i.label),React.createElement("div",{style:{color:C.dim,fontSize:11}},i.sub))))
+      ),
 
-        {/* ENABLEMENT */}
-        {tab === "enablement" && <div>
-          <p style={{ color: COLORS.body, fontSize: 14, margin: "0 0 22px 0", lineHeight: 1.7 }}>How each role participates in the Factory Floor. This is the "how to use it" guide: what each person should be doing, which tools they interact with, and the patterns to avoid.</p>
-          {ENABLEMENT_ROLES.map((r, i) => { const isExp = expRole === i; return <div key={r.role} onClick={() => setExpRole(isExp ? null : i)} style={{ background: COLORS.surface, border: `1px solid ${isExp ? COLORS.orange + "50" : COLORS.greyDark}`, borderRadius: 10, padding: "18px 24px", marginBottom: 10, cursor: "pointer", transition: "border-color 0.15s ease" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div><div style={{ color: COLORS.white, fontSize: 16, fontWeight: 600, marginBottom: 3 }}>{r.role}</div><div style={{ color: COLORS.orange, fontSize: 13, fontStyle: "italic" }}>{r.goal}</div></div>
-              <div style={{ display: "flex", gap: 6 }}>{r.primaryTools.map(t => { const tk = t.toLowerCase() === "focus" ? "focus" : t.toLowerCase() === "goals" ? "goals" : t.toLowerCase() === "projects" ? "projects" : t.toLowerCase() === "jira" ? "jira" : t.toLowerCase() === "jpd" ? "jpd" : null; return tk ? <div key={t} style={{ width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center" }}><ToolIcon tool={tk} size={20} /></div> : <span key={t} style={{ color: COLORS.dim, fontSize: 11, padding: "5px 8px", background: COLORS.greyDark, borderRadius: 4 }}>{t}</span>; })}</div>
-            </div>
-            {isExp && <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${COLORS.greyDark}`, animation: "fadeIn 0.2s ease" }}>
-              <div style={{ marginBottom: 14 }}><span style={{ color: COLORS.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em" }}>How they use the Factory Floor</span><p style={{ color: COLORS.body, fontSize: 13, lineHeight: 1.7, margin: "8px 0 0 0" }}>{r.howTheyUse}</p></div>
-              <div style={{ background: `${COLORS.red}10`, border: `1px solid ${COLORS.red}20`, borderRadius: 8, padding: "12px 16px" }}><span style={{ color: COLORS.red, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>Anti-pattern</span><p style={{ color: COLORS.body, fontSize: 13, lineHeight: 1.6, margin: "6px 0 0 0" }}>{r.antiPattern}</p></div>
-            </div>}
-          </div>; })}
-        </div>}
-
-        {/* ONBOARDING */}
-        {tab === "onboarding" && <div>
-          <div style={{ background: COLORS.surface, border: `1px solid ${COLORS.orange}30`, borderRadius: 10, padding: "20px 24px", marginBottom: 28 }}><div style={{ color: COLORS.orange, fontSize: 16, fontWeight: 600, marginBottom: 8 }}>Onboarding to the Factory Floor</div><p style={{ color: COLORS.body, fontSize: 14, lineHeight: 1.7, margin: 0 }}>When a new business unit joins the Datasite ecosystem, they onboard to the Factory Floor in four phases. This is not just tool provisioning. It is plugging into a shared intelligence layer so their work, people, and goals become visible, searchable, and AI-accessible alongside everything else in the system. Blueflame AI is the first acquisition partner to go through this process.</p></div>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 28 }}>
-            {ONBOARDING_PHASES.map((p, i) => <div key={p.phase} style={{ flex: "1 1 180px", background: COLORS.surface, border: `1px solid ${COLORS.greyDark}`, borderTop: `3px solid ${COLORS.orange}`, borderRadius: 10, padding: "18px 16px", position: "relative" }}>
-              {i < ONBOARDING_PHASES.length - 1 && <div style={{ position: "absolute", right: -8, top: "50%", transform: "translateY(-50%)", color: COLORS.dim, fontSize: 18, zIndex: 1 }}>&rsaquo;</div>}
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}><div style={{ width: 36, height: 36, borderRadius: "50%", border: `1.5px solid ${COLORS.orange}`, display: "flex", alignItems: "center", justifyContent: "center", color: COLORS.orange, fontSize: 14, fontWeight: 600 }}>{p.phase}</div><div><div style={{ color: COLORS.white, fontSize: 14, fontWeight: 600 }}>{p.name}</div><div style={{ color: COLORS.dim, fontSize: 11 }}>{p.duration}</div></div></div>
-              <div style={{ marginBottom: 12 }}>{p.items.map((item, j) => <div key={j} style={{ color: COLORS.body, fontSize: 12, lineHeight: 1.6, padding: "4px 0", borderBottom: j < p.items.length - 1 ? `1px solid ${COLORS.greyDark}40` : "none" }}>{item}</div>)}</div>
-              <div style={{ color: COLORS.dim, fontSize: 10, textTransform: "uppercase", letterSpacing: "0.08em", borderTop: `1px solid ${COLORS.greyDark}`, paddingTop: 10 }}>{p.tools.join(" / ")}</div>
-            </div>)}
-          </div>
-          <div style={{ background: COLORS.surface, border: `1px solid ${COLORS.greyDark}`, borderRadius: 10, padding: "24px 28px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}><div style={{ width: 12, height: 12, borderRadius: "50%", background: COLORS.teal }} /><div style={{ color: COLORS.white, fontSize: 16, fontWeight: 600 }}>Case Study: Blueflame AI</div></div>
-            <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
-              <div style={{ flex: "1 1 280px" }}><span style={{ color: COLORS.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em" }}>Context</span><p style={{ color: COLORS.body, fontSize: 13, lineHeight: 1.7, margin: "8px 0 0 0" }}>Blueflame AI is an AI-native B2B enterprise startup acquired into the Datasite Group. As the first acquisition partner onboarding to the Factory Floor, they serve as the template for how future partners integrate into the shared operating model.</p></div>
-              <div style={{ flex: "1 1 280px" }}><span style={{ color: COLORS.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em" }}>What integration looks like</span><p style={{ color: COLORS.body, fontSize: 13, lineHeight: 1.7, margin: "8px 0 0 0" }}>Blueflame's work, people, and goals become visible inside the same Teamwork Graph that Datasite Enterprise already operates in. Their JPD Ideas link to Group-level focus areas. Their delivery status is consumable in Focus alongside every other business unit. One operating model, shared intelligence.</p></div>
-            </div>
-          </div>
-        </div>}
-
-        {/* ECOSYSTEM */}
-        {tab === "ecosystem" && <div>
-          <p style={{ color: COLORS.body, fontSize: 14, margin: "0 0 22px 0", lineHeight: 1.7 }}>The complete Atlassian ecosystem at Datasite. All tools, their roles, and how data flows between them. The core reporting stack operates across three layers: Strategic (Focus), Outcomes (Goals), and Delivery (Projects).</p>
-          <div style={{ color: COLORS.orange, fontSize: 14, fontWeight: 600, marginBottom: 12, textTransform: "uppercase", letterSpacing: "0.08em" }}>Core Reporting Stack (Top-Down)</div>
-          <div style={{ display: "flex", gap: 10, marginBottom: 28, flexWrap: "wrap", alignItems: "center" }}>
-            {toolOrder.map((tool, i) => { const t = TOOLS[tool]; return <div key={tool} style={{ display: "flex", alignItems: "center", gap: 10 }}><div onClick={() => { setSel(tool); setTab("hierarchy"); }} style={{ background: COLORS.surface, border: `1px solid ${t.color}50`, borderRadius: 10, padding: "14px 18px", cursor: "pointer", minWidth: 120, display: "flex", alignItems: "center", gap: 10 }}><ToolIcon tool={tool} size={22} /><div><div style={{ color: t.color, fontSize: 13, fontWeight: 600 }}>{t.name}</div><div style={{ color: COLORS.dim, fontSize: 11 }}>{t.layer}</div></div></div>{i < toolOrder.length - 1 && <span style={{ color: COLORS.dim, fontSize: 16 }}>&rarr;</span>}</div>; })}
-          </div>
-          <div style={{ color: COLORS.body, fontSize: 14, fontWeight: 600, marginBottom: 12, textTransform: "uppercase", letterSpacing: "0.08em" }}>Cross-Cutting Services</div>
-          <div style={{ display: "flex", gap: 10, marginBottom: 4, flexWrap: "wrap" }}>
-            {CROSS_CUTTING.map(svc => <div key={svc.name} onClick={() => setExpCross(expCross === svc.name ? null : svc.name)} style={{ background: expCross === svc.name ? COLORS.surfaceHover : COLORS.surface, border: `1px solid ${expCross === svc.name ? svc.color + "50" : COLORS.greyDark}`, borderRadius: 10, padding: "14px 18px", flex: "1 1 130px", cursor: "pointer", transition: "border-color 0.15s ease" }}><div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3 }}><div style={{ width: 9, height: 9, borderRadius: "50%", background: svc.color, opacity: 0.7 }} /><span style={{ color: expCross === svc.name ? svc.color : COLORS.white, fontSize: 13, fontWeight: 500 }}>{svc.name}</span></div><div style={{ color: COLORS.dim, fontSize: 11 }}>{svc.desc.split(",")[0]}</div></div>)}
-          </div>
-          {crossItem && <ExpandPanel item={crossItem} type="Cross-cutting" onClose={() => setExpCross(null)} />}
-          {!expCross && <div style={{ marginBottom: 28 }} />}
-          <div style={{ color: COLORS.body, fontSize: 14, fontWeight: 600, marginBottom: 12, textTransform: "uppercase", letterSpacing: "0.08em" }}>External Data Sources</div>
-          <div style={{ display: "flex", gap: 10, marginBottom: 4, flexWrap: "wrap" }}>
-            {EXTERNAL.map(ext => <div key={ext.name} onClick={() => setExpExt(expExt === ext.name ? null : ext.name)} style={{ background: expExt === ext.name ? COLORS.surfaceHover : COLORS.surface, border: `1px solid ${expExt === ext.name ? (ext.color || COLORS.muted) + "50" : COLORS.greyDark}`, borderRadius: 10, padding: "14px 18px", flex: "1 1 130px", cursor: "pointer", transition: "border-color 0.15s ease" }}><div style={{ color: expExt === ext.name ? (ext.color || COLORS.white) : COLORS.white, fontSize: 13, fontWeight: 500, marginBottom: 3 }}>{ext.name}</div><div style={{ color: COLORS.dim, fontSize: 11 }}>{ext.desc}</div></div>)}
-          </div>
-          {extItem && <ExpandPanel item={extItem} type="External Data" onClose={() => setExpExt(null)} />}
-          {!expExt && <div style={{ marginBottom: 28 }} />}
-          <div style={{ background: COLORS.surface, border: `1px solid ${COLORS.orange}30`, borderRadius: 10, padding: "24px 28px", marginBottom: 28 }}><div style={{ color: COLORS.orange, fontSize: 16, fontWeight: 600, marginBottom: 10 }}>The Teamwork Graph</div><p style={{ color: COLORS.body, fontSize: 13, lineHeight: 1.7, margin: 0 }}>The data intelligence layer beneath every tool. All interactions, updates, and information across the Atlassian ecosystem are piped into the Teamwork Graph. This is what powers Rovo's AI search and agents, cross-tool analytics, and automated status roll-ups from Goals into Focus.</p><p style={{ color: COLORS.body, fontSize: 13, lineHeight: 1.7, margin: "12px 0 0 0" }}>When a new business unit onboards to the Factory Floor, they are not just adopting tools. They are plugging into a shared intelligence layer. Their work, people, and goals become immediately visible, searchable, and AI-accessible alongside everything Datasite Enterprise already has in the system. This is what makes the Factory Floor a platform, not a process.</p></div>
-          <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-            {[{ stat: "8,600+", label: "Meetings saved via Loom", sub: "$500k+ savings vs $58k cost" }, { stat: "$1.1M", label: "Total savings from Product Ops", sub: "Redundant apps + Looker replacement" }, { stat: "762%", label: "ROI on Loom", sub: "Async video replacing live meetings" }, { stat: "7 months", label: "Time to build", sub: "During 2 re-orgs, a layoff, and Liberation Day" }].map(i => <div key={i.stat} style={{ flex: "1 1 190px", background: COLORS.surface, border: `1px solid ${COLORS.greyDark}`, borderRadius: 10, padding: "18px 20px", textAlign: "center" }}><div style={{ color: COLORS.orange, fontSize: 28, fontWeight: 700, marginBottom: 6 }}>{i.stat}</div><div style={{ color: COLORS.white, fontSize: 13, fontWeight: 500, marginBottom: 3 }}>{i.label}</div><div style={{ color: COLORS.dim, fontSize: 11 }}>{i.sub}</div></div>)}
-          </div>
-        </div>}
-
-        <div style={{ marginTop: 44, paddingTop: 18, borderTop: `1px solid ${COLORS.greyDark}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}><div style={{ color: COLORS.dim, fontSize: 11 }}>Datasite Product Operations / Factory Floor View v3.5</div><div style={{ color: COLORS.dim, fontSize: 11 }}>Created by Leon Harvey</div><div style={{ color: COLORS.dim, fontSize: 11 }}>Scope: Datasite Enterprise, Datasite Group, Acquisition Partners</div></div>
-      </div>
-    </div>
+      // Footer
+      React.createElement("div",{style:{marginTop:44,paddingTop:18,borderTop:`1px solid ${C.greyDark}`,display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10}},React.createElement("div",{style:{color:C.dim,fontSize:11}},"Datasite Product Operations / Factory Floor View v3.5"),React.createElement("div",{style:{color:C.dim,fontSize:11}},"Created by Leon Harvey"),React.createElement("div",{style:{color:C.dim,fontSize:11}},"Scope: Datasite Enterprise, Datasite Group, Acquisition Partners"))
+    )
   );
 }
+
+ReactDOM.render(React.createElement(App), document.getElementById('root'));
+</script>
+</body>
+</html>
